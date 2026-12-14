@@ -1,0 +1,24 @@
+{
+  "ambiente": {
+    "python": "3.12.3",
+    "pytorch": "2.14.1+cu130",
+    "cuda_runtime": "13.0",
+    "dispositivo": "cuda",
+    "gpu": "NVIDIA GeForce RTX 5060"
+  },
+  "modelo": {
+    "tamanho_vocabulario": 16000,
+    "tamanho_contexto": 256,
+    "dimensao": 256,
+    "qtd_cabecas": 4,
+    "qtd_blocos": 4,
+    "dropout": 0.1,
+    "usar_sdpa": true
+  },
+  "tamanho_lote": 8,
+  "meta_treino": {
+    "tokens_disponiveis": 27492935
+  },
+  "repeticoes": 3,
+  "protocolo": "ablacao cumulativa, lote fixo residente na GPU; aquecimento e sondagem excluidos; primeiro passo registrado separado"
+}

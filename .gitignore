@@ -413,3 +413,16 @@ CLAUDE_CONTEXT/
 
 # treinamento está no hugging face https://huggingface.co/datasets/lucassa-bit/train-llm-from-scratch
 data/train.txt
+
+.venv*/
+__pycache__/
+.ipynb_checkpoints/
+
+*.pt
+*.pth
+*.zip
+
+data/train.txt
+data/val.txt
+data/test.txt
+data/*.parquet

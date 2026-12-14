@@ -1,0 +1,42 @@
+{
+  "modo_demonstracao": false,
+  "dispositivo": "cuda",
+  "pytorch": "2.14.1+cu130",
+  "configuracao": {
+    "tamanho_vocabulario": 16000,
+    "tamanho_contexto": 256,
+    "dimensao": 256,
+    "qtd_cabecas": 4,
+    "qtd_blocos": 4,
+    "dropout": 0.1,
+    "usar_sdpa": true
+  },
+  "epocas_concluidas": 1,
+  "plano": {
+    "passos": 13424,
+    "tokens_por_passo": 2048,
+    "tokens_planejados": 27492352,
+    "janelas_disponiveis": 107394
+  },
+  "tokens_processados": 27492352,
+  "validacao_melhor": {
+    "tokens_avaliados": 1578445,
+    "loss": 4.583598754091112,
+    "perplexidade": 97.86595674628738,
+    "nll_nats": 7234958.535401344,
+    "bytes_utf8": 7899671,
+    "bpb": 1.3213004440388465
+  },
+  "tempo_treino_s": 199.50971030696746,
+  "tempo_parede_s": 331.2575290270006,
+  "updates_ignorados_amp": 3,
+  "parametros_totais": 11414016,
+  "parametros_ativos_convencao_densa": 11414016,
+  "convencao_parametros_ativos": "Todos os parâmetros do modelo denso",
+  "pico_memoria_alocada_mib": 717.28955078125,
+  "tokens_por_segundo_treino": 137799.56854079943,
+  "sha256_checkpoints": {
+    "gpt_corpus.pt": "0d3cf770df8388343d10ef1299f6c25cb99071a7c02b13e04bb2aa1b8603cc0c",
+    "gpt_corpus_melhor.pt": "c2e9fc93e007594ba53a073e43b13b38b53d7efd1e774538b5417bb6ea03ed67"
+  }
+}

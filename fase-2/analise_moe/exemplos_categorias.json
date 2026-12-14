@@ -1,0 +1,110 @@
+{
+  "palavras_funcionais": [
+    {
+      "trecho_token": "Por",
+      "contexto": " de alcançar os objetivos pretendidos.\n\nPor sua vez, a técnica de coleta de dados u",
+      "centro": "CFP"
+    },
+    {
+      "trecho_token": " a",
+      "contexto": " os objetivos pretendidos.\n\nPor sua vez, a técnica de coleta de dados utilizada fo",
+      "centro": "CFP"
+    },
+    {
+      "trecho_token": " de",
+      "contexto": "vos pretendidos.\n\nPor sua vez, a técnica de coleta de dados utilizada foi a observa",
+      "centro": "CFP"
+    },
+    {
+      "trecho_token": " de",
+      "contexto": "didos.\n\nPor sua vez, a técnica de coleta de dados utilizada foi a observação direta",
+      "centro": "CFP"
+    },
+    {
+      "trecho_token": " a",
+      "contexto": "técnica de coleta de dados utilizada foi a observação direta intensiva. Foram cont",
+      "centro": "CFP"
+    }
+  ],
+  "numeros": [
+    {
+      "trecho_token": " 2011",
+      "contexto": "ências do momento e do gênero.” (SANTOS, 2011, p. 152). Considerando que, nesse conte",
+      "centro": "CFP"
+    },
+    {
+      "trecho_token": " 15",
+      "contexto": " momento e do gênero.” (SANTOS, 2011, p. 152). Considerando que, nesse contexto de ",
+      "centro": "CFP"
+    },
+    {
+      "trecho_token": "2",
+      "contexto": "mento e do gênero.” (SANTOS, 2011, p. 152). Considerando que, nesse contexto de p",
+      "centro": "CFP"
+    },
+    {
+      "trecho_token": " 1990",
+      "contexto": "os pelo GE Baturité, durante a década de 1990. Esse material foi de fundamental impor",
+      "centro": "CH"
+    },
+    {
+      "trecho_token": " 194",
+      "contexto": ", como por exemplo os estudos de Sutton, 1947a), Sutton (1947b) e Gifford (1961). Es",
+      "centro": "CCT"
+    }
+  ],
+  "pontuacao": [
+    {
+      "trecho_token": ".",
+      "contexto": "fim de alcançar os objetivos pretendidos.\n\nPor sua vez, a técnica de coleta de da",
+      "centro": "CFP"
+    },
+    {
+      "trecho_token": ",",
+      "contexto": "r os objetivos pretendidos.\n\nPor sua vez, a técnica de coleta de dados utilizada ",
+      "centro": "CFP"
+    },
+    {
+      "trecho_token": ".",
+      "contexto": "lizada foi a observação direta intensiva. Foram contempladas as modalidades de ob",
+      "centro": "CFP"
+    },
+    {
+      "trecho_token": ":",
+      "contexto": "dalidades de observação direta intensiva: sistemática porque a fim de apreendermo",
+      "centro": "CFP"
+    },
+    {
+      "trecho_token": ",",
+      "contexto": "dermos o nível de compreensão dos alunos, necessitamos planejar e executar ativid",
+      "centro": "CFP"
+    }
+  ],
+  "citacoes": [
+    {
+      "trecho_token": " (",
+      "contexto": "e às exigências do momento e do gênero.” (SANTOS, 2011, p. 152). Considerando que,",
+      "centro": "CFP"
+    },
+    {
+      "trecho_token": "SANTOS",
+      "contexto": "às exigências do momento e do gênero.” (SANTOS, 2011, p. 152). Considerando que, nesse",
+      "centro": "CFP"
+    },
+    {
+      "trecho_token": ",",
+      "contexto": "gências do momento e do gênero.” (SANTOS, 2011, p. 152). Considerando que, nesse ",
+      "centro": "CFP"
+    },
+    {
+      "trecho_token": " 2011",
+      "contexto": "ências do momento e do gênero.” (SANTOS, 2011, p. 152). Considerando que, nesse conte",
+      "centro": "CFP"
+    },
+    {
+      "trecho_token": ",",
+      "contexto": "s do momento e do gênero.” (SANTOS, 2011, p. 152). Considerando que, nesse contex",
+      "centro": "CFP"
+    }
+  ]
+}

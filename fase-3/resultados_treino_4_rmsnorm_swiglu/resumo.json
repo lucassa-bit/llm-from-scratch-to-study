@@ -1,0 +1,72 @@
+{
+  "experimento": "treino_4_rmsnorm_swiglu",
+  "modificacao": "RMSNorm + SwiGLU, efeito conjunto",
+  "planejamento_parametros": {
+    "dimensao_interna": 683,
+    "parametros_planejados": 11414104,
+    "diferenca_parametros": 88,
+    "diferenca_percentual": 0.0007709819225765936
+  },
+  "checkpoint_vanilla_sha256": "0d3cf770df8388343d10ef1299f6c25cb99071a7c02b13e04bb2aa1b8603cc0c",
+  "assinatura_tokenizador": "37c5e992abbbd79d3aa320207b90a41bb3d8f7aeee74d434e5255a9ced8ba7d2",
+  "execucao": {
+    "assinatura_treino": "6297f3f3673d854a56594376ce33ffef1799f834292c0f99653cfcdc1a053ed9",
+    "assinatura_validacao": "2e279e918acee2790903a1c9a30ba862713a9fe624cd2fe330bd2d78bfb749af",
+    "limite_caracteres": -1,
+    "tamanho_lote": 8,
+    "passo": 256,
+    "semente_inicial": 42,
+    "usar_amp": true,
+    "usar_fused": true,
+    "usar_compile": true,
+    "demonstracao": false,
+    "bytes_validacao": 7899671,
+    "assinatura_codigo": "977e4503019e1e3730e98de393e4a31c1b168ad1016587c0c7e7e82ef7b90671",
+    "experimento": "treino_4_rmsnorm_swiglu",
+    "checkpoint_vanilla_sha256": "0d3cf770df8388343d10ef1299f6c25cb99071a7c02b13e04bb2aa1b8603cc0c",
+    "pytorch": "2.14.1+cu130"
+  },
+  "modo_demonstracao": false,
+  "dispositivo": "cuda",
+  "pytorch": "2.14.1+cu130",
+  "configuracao": {
+    "tamanho_vocabulario": 16000,
+    "tamanho_contexto": 256,
+    "dimensao": 256,
+    "qtd_cabecas": 4,
+    "qtd_blocos": 4,
+    "dropout": 0.1,
+    "usar_sdpa": true,
+    "dimensao_interna": 683,
+    "epsilon_rms": 1e-05,
+    "tipo_modelo": "rmsnorm_swiglu"
+  },
+  "epocas_concluidas": 1,
+  "plano": {
+    "passos": 13424,
+    "tokens_por_passo": 2048,
+    "tokens_planejados": 27492352,
+    "janelas_disponiveis": 107394
+  },
+  "tokens_processados": 27492352,
+  "validacao_melhor": {
+    "tokens_avaliados": 1578445,
+    "loss": 4.572197231419676,
+    "perplexidade": 96.75647274408101,
+    "nll_nats": 7216961.858948231,
+    "bytes_utf8": 7899671,
+    "bpb": 1.3180137608502187
+  },
+  "tempo_treino_s": 185.85739748408741,
+  "tempo_parede_s": 273.64418151899736,
+  "updates_ignorados_amp": 3,
+  "parametros_totais": 11414104,
+  "parametros_ativos_convencao_densa": 11414104,
+  "convencao_parametros_ativos": "Todos os parâmetros do modelo denso",
+  "pico_memoria_alocada_mib": 667.63671875,
+  "tokens_por_segundo_treino": 147921.7527639911,
+  "sha256_checkpoints": {
+    "gpt_rmsnorm_swiglu.pt": "4e30ccb3b39044044d9aaf86ddfc13cd773a802654cf846e2550c8c83ae75038",
+    "gpt_rmsnorm_swiglu_melhor.pt": "fea50549839602ea98b0023756e012df06d1cbf86f0047f0841335e81c7e1fe8"
+  }
+}

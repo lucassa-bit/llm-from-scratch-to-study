@@ -1,0 +1,17 @@
+[
+  {
+    "passo": 1,
+    "loss": 9.830280303955078,
+    "update_ignorado": false
+  },
+  {
+    "passo": 2,
+    "loss": 9.73599624633789,
+    "update_ignorado": false
+  },
+  {
+    "passo": 3,
+    "loss": 9.64706802368164,
+    "update_ignorado": false
+  }
+]

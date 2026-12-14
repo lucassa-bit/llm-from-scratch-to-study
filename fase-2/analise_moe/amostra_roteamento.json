@@ -1,0 +1,2518 @@
+{
+  "semente": 42,
+  "contexto": 256,
+  "maximo_janelas_por_centro": 32,
+  "criterio": "Janelas completas nas posições originais, inteiramente contidas em um documento.",
+  "disponibilidade": {
+    "CCBS": {
+      "janelas_elegiveis": 129,
+      "janelas_selecionadas": 32
+    },
+    "CCJS": {
+      "janelas_elegiveis": 330,
+      "janelas_selecionadas": 32
+    },
+    "CCT": {
+      "janelas_elegiveis": 446,
+      "janelas_selecionadas": 32
+    },
+    "CCTA": {
+      "janelas_elegiveis": 239,
+      "janelas_selecionadas": 32
+    },
+    "CDSA": {
+      "janelas_elegiveis": 264,
+      "janelas_selecionadas": 32
+    },
+    "CEEI": {
+      "janelas_elegiveis": 628,
+      "janelas_selecionadas": 32
+    },
+    "CES": {
+      "janelas_elegiveis": 370,
+      "janelas_selecionadas": 32
+    },
+    "CFP": {
+      "janelas_elegiveis": 712,
+      "janelas_selecionadas": 32
+    },
+    "CH": {
+      "janelas_elegiveis": 1098,
+      "janelas_selecionadas": 32
+    },
+    "CSTR": {
+      "janelas_elegiveis": 200,
+      "janelas_selecionadas": 32
+    },
+    "CTRN": {
+      "janelas_elegiveis": 594,
+      "janelas_selecionadas": 32
+    }
+  },
+  "janelas": [
+    {
+      "indice_janela": 11,
+      "inicio_token": 2816,
+      "indice_documento": 1,
+      "id_documento": 188,
+      "sigla_centro": "CFP"
+    },
+    {
+      "indice_janela": 26,
+      "inicio_token": 6656,
+      "indice_documento": 2,
+      "id_documento": 217,
+      "sigla_centro": "CFP"
+    },
+    {
+      "indice_janela": 37,
+      "inicio_token": 9472,
+      "indice_documento": 2,
+      "id_documento": 217,
+      "sigla_centro": "CFP"
+    },
+    {
+      "indice_janela": 68,
+      "inicio_token": 17408,
+      "indice_documento": 3,
+      "id_documento": 242,
+      "sigla_centro": "CH"
+    },
+    {
+      "indice_janela": 100,
+      "inicio_token": 25600,
+      "indice_documento": 6,
+      "id_documento": 328,
+      "sigla_centro": "CCT"
+    },
+    {
+      "indice_janela": 113,
+      "inicio_token": 28928,
+      "indice_documento": 6,
+      "id_documento": 328,
+      "sigla_centro": "CCT"
+    },
+    {
+      "indice_janela": 118,
+      "inicio_token": 30208,
+      "indice_documento": 7,
+      "id_documento": 422,
+      "sigla_centro": "CCT"
+    },
+    {
+      "indice_janela": 132,
+      "inicio_token": 33792,
+      "indice_documento": 10,
+      "id_documento": 474,
+      "sigla_centro": "CCT"
+    },
+    {
+      "indice_janela": 142,
+      "inicio_token": 36352,
+      "indice_documento": 12,
+      "id_documento": 494,
+      "sigla_centro": "CEEI"
+    },
+    {
+      "indice_janela": 145,
+      "inicio_token": 37120,
+      "indice_documento": 12,
+      "id_documento": 494,
+      "sigla_centro": "CEEI"
+    },
+    {
+      "indice_janela": 154,
+      "inicio_token": 39424,
+      "indice_documento": 13,
+      "id_documento": 546,
+      "sigla_centro": "CEEI"
+    },
+    {
+      "indice_janela": 162,
+      "inicio_token": 41472,
+      "indice_documento": 13,
+      "id_documento": 546,
+      "sigla_centro": "CEEI"
+    },
+    {
+      "indice_janela": 237,
+      "inicio_token": 60672,
+      "indice_documento": 21,
+      "id_documento": 676,
+      "sigla_centro": "CCTA"
+    },
+    {
+      "indice_janela": 257,
+      "inicio_token": 65792,
+      "indice_documento": 25,
+      "id_documento": 823,
+      "sigla_centro": "CCTA"
+    },
+    {
+      "indice_janela": 260,
+      "inicio_token": 66560,
+      "indice_documento": 26,
+      "id_documento": 831,
+      "sigla_centro": "CCTA"
+    },
+    {
+      "indice_janela": 276,
+      "inicio_token": 70656,
+      "indice_documento": 30,
+      "id_documento": 916,
+      "sigla_centro": "CTRN"
+    },
+    {
+      "indice_janela": 307,
+      "inicio_token": 78592,
+      "indice_documento": 35,
+      "id_documento": 1030,
+      "sigla_centro": "CCT"
+    },
+    {
+      "indice_janela": 312,
+      "inicio_token": 79872,
+      "indice_documento": 36,
+      "id_documento": 1044,
+      "sigla_centro": "CCT"
+    },
+    {
+      "indice_janela": 374,
+      "inicio_token": 95744,
+      "indice_documento": 48,
+      "id_documento": 1476,
+      "sigla_centro": "CCT"
+    },
+    {
+      "indice_janela": 385,
+      "inicio_token": 98560,
+      "indice_documento": 50,
+      "id_documento": 1515,
+      "sigla_centro": "CCT"
+    },
+    {
+      "indice_janela": 389,
+      "inicio_token": 99584,
+      "indice_documento": 51,
+      "id_documento": 1516,
+      "sigla_centro": "CCT"
+    },
+    {
+      "indice_janela": 395,
+      "inicio_token": 101120,
+      "indice_documento": 51,
+      "id_documento": 1516,
+      "sigla_centro": "CCT"
+    },
+    {
+      "indice_janela": 418,
+      "inicio_token": 107008,
+      "indice_documento": 55,
+      "id_documento": 1677,
+      "sigla_centro": "CCJS"
+    },
+    {
+      "indice_janela": 422,
+      "inicio_token": 108032,
+      "indice_documento": 56,
+      "id_documento": 1694,
+      "sigla_centro": "CTRN"
+    },
+    {
+      "indice_janela": 440,
+      "inicio_token": 112640,
+      "indice_documento": 60,
+      "id_documento": 1779,
+      "sigla_centro": "CCT"
+    },
+    {
+      "indice_janela": 447,
+      "inicio_token": 114432,
+      "indice_documento": 61,
+      "id_documento": 1780,
+      "sigla_centro": "CCT"
+    },
+    {
+      "indice_janela": 458,
+      "inicio_token": 117248,
+      "indice_documento": 63,
+      "id_documento": 1826,
+      "sigla_centro": "CCT"
+    },
+    {
+      "indice_janela": 498,
+      "inicio_token": 127488,
+      "indice_documento": 66,
+      "id_documento": 1962,
+      "sigla_centro": "CTRN"
+    },
+    {
+      "indice_janela": 517,
+      "inicio_token": 132352,
+      "indice_documento": 69,
+      "id_documento": 2069,
+      "sigla_centro": "CH"
+    },
+    {
+      "indice_janela": 524,
+      "inicio_token": 134144,
+      "indice_documento": 69,
+      "id_documento": 2069,
+      "sigla_centro": "CH"
+    },
+    {
+      "indice_janela": 540,
+      "inicio_token": 138240,
+      "indice_documento": 70,
+      "id_documento": 2116,
+      "sigla_centro": "CTRN"
+    },
+    {
+      "indice_janela": 541,
+      "inicio_token": 138496,
+      "indice_documento": 70,
+      "id_documento": 2116,
+      "sigla_centro": "CTRN"
+    },
+    {
+      "indice_janela": 549,
+      "inicio_token": 140544,
+      "indice_documento": 71,
+      "id_documento": 2128,
+      "sigla_centro": "CH"
+    },
+    {
+      "indice_janela": 597,
+      "inicio_token": 152832,
+      "indice_documento": 76,
+      "id_documento": 2261,
+      "sigla_centro": "CH"
+    },
+    {
+      "indice_janela": 614,
+      "inicio_token": 157184,
+      "indice_documento": 78,
+      "id_documento": 2375,
+      "sigla_centro": "CTRN"
+    },
+    {
+      "indice_janela": 622,
+      "inicio_token": 159232,
+      "indice_documento": 78,
+      "id_documento": 2375,
+      "sigla_centro": "CTRN"
+    },
+    {
+      "indice_janela": 623,
+      "inicio_token": 159488,
+      "indice_documento": 78,
+      "id_documento": 2375,
+      "sigla_centro": "CTRN"
+    },
+    {
+      "indice_janela": 692,
+      "inicio_token": 177152,
+      "indice_documento": 83,
+      "id_documento": 2553,
+      "sigla_centro": "CH"
+    },
+    {
+      "indice_janela": 699,
+      "inicio_token": 178944,
+      "indice_documento": 83,
+      "id_documento": 2553,
+      "sigla_centro": "CH"
+    },
+    {
+      "indice_janela": 701,
+      "inicio_token": 179456,
+      "indice_documento": 83,
+      "id_documento": 2553,
+      "sigla_centro": "CH"
+    },
+    {
+      "indice_janela": 702,
+      "inicio_token": 179712,
+      "indice_documento": 83,
+      "id_documento": 2553,
+      "sigla_centro": "CH"
+    },
+    {
+      "indice_janela": 726,
+      "inicio_token": 185856,
+      "indice_documento": 85,
+      "id_documento": 2584,
+      "sigla_centro": "CH"
+    },
+    {
+      "indice_janela": 802,
+      "inicio_token": 205312,
+      "indice_documento": 96,
+      "id_documento": 2826,
+      "sigla_centro": "CTRN"
+    },
+    {
+      "indice_janela": 817,
+      "inicio_token": 209152,
+      "indice_documento": 99,
+      "id_documento": 2855,
+      "sigla_centro": "CTRN"
+    },
+    {
+      "indice_janela": 830,
+      "inicio_token": 212480,
+      "indice_documento": 103,
+      "id_documento": 3025,
+      "sigla_centro": "CCT"
+    },
+    {
+      "indice_janela": 857,
+      "inicio_token": 219392,
+      "indice_documento": 108,
+      "id_documento": 3182,
+      "sigla_centro": "CCTA"
+    },
+    {
+      "indice_janela": 864,
+      "inicio_token": 221184,
+      "indice_documento": 109,
+      "id_documento": 3195,
+      "sigla_centro": "CEEI"
+    },
+    {
+      "indice_janela": 871,
+      "inicio_token": 222976,
+      "indice_documento": 110,
+      "id_documento": 3227,
+      "sigla_centro": "CEEI"
+    },
+    {
+      "indice_janela": 874,
+      "inicio_token": 223744,
+      "indice_documento": 110,
+      "id_documento": 3227,
+      "sigla_centro": "CEEI"
+    },
+    {
+      "indice_janela": 878,
+      "inicio_token": 224768,
+      "indice_documento": 111,
+      "id_documento": 3233,
+      "sigla_centro": "CSTR"
+    },
+    {
+      "indice_janela": 957,
+      "inicio_token": 244992,
+      "indice_documento": 123,
+      "id_documento": 3405,
+      "sigla_centro": "CTRN"
+    },
+    {
+      "indice_janela": 980,
+      "inicio_token": 250880,
+      "indice_documento": 126,
+      "id_documento": 3456,
+      "sigla_centro": "CEEI"
+    },
+    {
+      "indice_janela": 986,
+      "inicio_token": 252416,
+      "indice_documento": 127,
+      "id_documento": 3457,
+      "sigla_centro": "CEEI"
+    },
+    {
+      "indice_janela": 1003,
+      "inicio_token": 256768,
+      "indice_documento": 130,
+      "id_documento": 3475,
+      "sigla_centro": "CTRN"
+    },
+    {
+      "indice_janela": 1007,
+      "inicio_token": 257792,
+      "indice_documento": 131,
+      "id_documento": 3486,
+      "sigla_centro": "CEEI"
+    },
+    {
+      "indice_janela": 1049,
+      "inicio_token": 268544,
+      "indice_documento": 137,
+      "id_documento": 3569,
+      "sigla_centro": "CCT"
+    },
+    {
+      "indice_janela": 1065,
+      "inicio_token": 272640,
+      "indice_documento": 140,
+      "id_documento": 3738,
+      "sigla_centro": "CSTR"
+    },
+    {
+      "indice_janela": 1067,
+      "inicio_token": 273152,
+      "indice_documento": 140,
+      "id_documento": 3738,
+      "sigla_centro": "CSTR"
+    },
+    {
+      "indice_janela": 1068,
+      "inicio_token": 273408,
+      "indice_documento": 140,
+      "id_documento": 3738,
+      "sigla_centro": "CSTR"
+    },
+    {
+      "indice_janela": 1084,
+      "inicio_token": 277504,
+      "indice_documento": 143,
+      "id_documento": 3775,
+      "sigla_centro": "CEEI"
+    },
+    {
+      "indice_janela": 1100,
+      "inicio_token": 281600,
+      "indice_documento": 146,
+      "id_documento": 4037,
+      "sigla_centro": "CTRN"
+    },
+    {
+      "indice_janela": 1109,
+      "inicio_token": 283904,
+      "indice_documento": 148,
+      "id_documento": 4057,
+      "sigla_centro": "CCT"
+    },
+    {
+      "indice_janela": 1124,
+      "inicio_token": 287744,
+      "indice_documento": 151,
+      "id_documento": 4153,
+      "sigla_centro": "CCT"
+    },
+    {
+      "indice_janela": 1159,
+      "inicio_token": 296704,
+      "indice_documento": 156,
+      "id_documento": 4316,
+      "sigla_centro": "CEEI"
+    },
+    {
+      "indice_janela": 1216,
+      "inicio_token": 311296,
+      "indice_documento": 159,
+      "id_documento": 4327,
+      "sigla_centro": "CH"
+    },
+    {
+      "indice_janela": 1237,
+      "inicio_token": 316672,
+      "indice_documento": 163,
+      "id_documento": 4366,
+      "sigla_centro": "CDSA"
+    },
+    {
+      "indice_janela": 1242,
+      "inicio_token": 317952,
+      "indice_documento": 164,
+      "id_documento": 4369,
+      "sigla_centro": "CDSA"
+    },
+    {
+      "indice_janela": 1257,
+      "inicio_token": 321792,
+      "indice_documento": 168,
+      "id_documento": 4589,
+      "sigla_centro": "CDSA"
+    },
+    {
+      "indice_janela": 1291,
+      "inicio_token": 330496,
+      "indice_documento": 174,
+      "id_documento": 4827,
+      "sigla_centro": "CDSA"
+    },
+    {
+      "indice_janela": 1303,
+      "inicio_token": 333568,
+      "indice_documento": 175,
+      "id_documento": 4835,
+      "sigla_centro": "CDSA"
+    },
+    {
+      "indice_janela": 1304,
+      "inicio_token": 333824,
+      "indice_documento": 175,
+      "id_documento": 4835,
+      "sigla_centro": "CDSA"
+    },
+    {
+      "indice_janela": 1321,
+      "inicio_token": 338176,
+      "indice_documento": 176,
+      "id_documento": 4843,
+      "sigla_centro": "CTRN"
+    },
+    {
+      "indice_janela": 1330,
+      "inicio_token": 340480,
+      "indice_documento": 178,
+      "id_documento": 4858,
+      "sigla_centro": "CTRN"
+    },
+    {
+      "indice_janela": 1350,
+      "inicio_token": 345600,
+      "indice_documento": 182,
+      "id_documento": 5018,
+      "sigla_centro": "CCTA"
+    },
+    {
+      "indice_janela": 1352,
+      "inicio_token": 346112,
+      "indice_documento": 182,
+      "id_documento": 5018,
+      "sigla_centro": "CCTA"
+    },
+    {
+      "indice_janela": 1354,
+      "inicio_token": 346624,
+      "indice_documento": 182,
+      "id_documento": 5018,
+      "sigla_centro": "CCTA"
+    },
+    {
+      "indice_janela": 1365,
+      "inicio_token": 349440,
+      "indice_documento": 185,
+      "id_documento": 5197,
+      "sigla_centro": "CDSA"
+    },
+    {
+      "indice_janela": 1378,
+      "inicio_token": 352768,
+      "indice_documento": 187,
+      "id_documento": 5238,
+      "sigla_centro": "CDSA"
+    },
+    {
+      "indice_janela": 1379,
+      "inicio_token": 353024,
+      "indice_documento": 187,
+      "id_documento": 5238,
+      "sigla_centro": "CDSA"
+    },
+    {
+      "indice_janela": 1409,
+      "inicio_token": 360704,
+      "indice_documento": 191,
+      "id_documento": 5263,
+      "sigla_centro": "CDSA"
+    },
+    {
+      "indice_janela": 1426,
+      "inicio_token": 365056,
+      "indice_documento": 195,
+      "id_documento": 5502,
+      "sigla_centro": "CDSA"
+    },
+    {
+      "indice_janela": 1461,
+      "inicio_token": 374016,
+      "indice_documento": 202,
+      "id_documento": 5709,
+      "sigla_centro": "CH"
+    },
+    {
+      "indice_janela": 1475,
+      "inicio_token": 377600,
+      "indice_documento": 204,
+      "id_documento": 5739,
+      "sigla_centro": "CFP"
+    },
+    {
+      "indice_janela": 1480,
+      "inicio_token": 378880,
+      "indice_documento": 204,
+      "id_documento": 5739,
+      "sigla_centro": "CFP"
+    },
+    {
+      "indice_janela": 1495,
+      "inicio_token": 382720,
+      "indice_documento": 208,
+      "id_documento": 5808,
+      "sigla_centro": "CDSA"
+    },
+    {
+      "indice_janela": 1499,
+      "inicio_token": 383744,
+      "indice_documento": 208,
+      "id_documento": 5808,
+      "sigla_centro": "CDSA"
+    },
+    {
+      "indice_janela": 1528,
+      "inicio_token": 391168,
+      "indice_documento": 214,
+      "id_documento": 6061,
+      "sigla_centro": "CDSA"
+    },
+    {
+      "indice_janela": 1533,
+      "inicio_token": 392448,
+      "indice_documento": 215,
+      "id_documento": 6066,
+      "sigla_centro": "CFP"
+    },
+    {
+      "indice_janela": 1536,
+      "inicio_token": 393216,
+      "indice_documento": 215,
+      "id_documento": 6066,
+      "sigla_centro": "CFP"
+    },
+    {
+      "indice_janela": 1574,
+      "inicio_token": 402944,
+      "indice_documento": 224,
+      "id_documento": 6458,
+      "sigla_centro": "CH"
+    },
+    {
+      "indice_janela": 1613,
+      "inicio_token": 412928,
+      "indice_documento": 232,
+      "id_documento": 6607,
+      "sigla_centro": "CFP"
+    },
+    {
+      "indice_janela": 1679,
+      "inicio_token": 429824,
+      "indice_documento": 244,
+      "id_documento": 6789,
+      "sigla_centro": "CES"
+    },
+    {
+      "indice_janela": 1709,
+      "inicio_token": 437504,
+      "indice_documento": 249,
+      "id_documento": 6893,
+      "sigla_centro": "CH"
+    },
+    {
+      "indice_janela": 1712,
+      "inicio_token": 438272,
+      "indice_documento": 250,
+      "id_documento": 6897,
+      "sigla_centro": "CES"
+    },
+    {
+      "indice_janela": 1742,
+      "inicio_token": 445952,
+      "indice_documento": 255,
+      "id_documento": 6981,
+      "sigla_centro": "CES"
+    },
+    {
+      "indice_janela": 1745,
+      "inicio_token": 446720,
+      "indice_documento": 256,
+      "id_documento": 6987,
+      "sigla_centro": "CDSA"
+    },
+    {
+      "indice_janela": 1750,
+      "inicio_token": 448000,
+      "indice_documento": 258,
+      "id_documento": 6998,
+      "sigla_centro": "CES"
+    },
+    {
+      "indice_janela": 1791,
+      "inicio_token": 458496,
+      "indice_documento": 269,
+      "id_documento": 7150,
+      "sigla_centro": "CES"
+    },
+    {
+      "indice_janela": 1795,
+      "inicio_token": 459520,
+      "indice_documento": 270,
+      "id_documento": 7152,
+      "sigla_centro": "CES"
+    },
+    {
+      "indice_janela": 1810,
+      "inicio_token": 463360,
+      "indice_documento": 274,
+      "id_documento": 7280,
+      "sigla_centro": "CES"
+    },
+    {
+      "indice_janela": 1812,
+      "inicio_token": 463872,
+      "indice_documento": 275,
+      "id_documento": 7289,
+      "sigla_centro": "CFP"
+    },
+    {
+      "indice_janela": 1827,
+      "inicio_token": 467712,
+      "indice_documento": 276,
+      "id_documento": 7324,
+      "sigla_centro": "CCT"
+    },
+    {
+      "indice_janela": 1834,
+      "inicio_token": 469504,
+      "indice_documento": 277,
+      "id_documento": 7349,
+      "sigla_centro": "CH"
+    },
+    {
+      "indice_janela": 1875,
+      "inicio_token": 480000,
+      "indice_documento": 282,
+      "id_documento": 7422,
+      "sigla_centro": "CEEI"
+    },
+    {
+      "indice_janela": 1914,
+      "inicio_token": 489984,
+      "indice_documento": 289,
+      "id_documento": 7600,
+      "sigla_centro": "CDSA"
+    },
+    {
+      "indice_janela": 1934,
+      "inicio_token": 495104,
+      "indice_documento": 295,
+      "id_documento": 7766,
+      "sigla_centro": "CES"
+    },
+    {
+      "indice_janela": 1986,
+      "inicio_token": 508416,
+      "indice_documento": 308,
+      "id_documento": 8128,
+      "sigla_centro": "CTRN"
+    },
+    {
+      "indice_janela": 1994,
+      "inicio_token": 510464,
+      "indice_documento": 310,
+      "id_documento": 8152,
+      "sigla_centro": "CCT"
+    },
+    {
+      "indice_janela": 2000,
+      "inicio_token": 512000,
+      "indice_documento": 311,
+      "id_documento": 8159,
+      "sigla_centro": "CES"
+    },
+    {
+      "indice_janela": 2017,
+      "inicio_token": 516352,
+      "indice_documento": 314,
+      "id_documento": 8179,
+      "sigla_centro": "CES"
+    },
+    {
+      "indice_janela": 2052,
+      "inicio_token": 525312,
+      "indice_documento": 323,
+      "id_documento": 8267,
+      "sigla_centro": "CFP"
+    },
+    {
+      "indice_janela": 2073,
+      "inicio_token": 530688,
+      "indice_documento": 329,
+      "id_documento": 8424,
+      "sigla_centro": "CES"
+    },
+    {
+      "indice_janela": 2079,
+      "inicio_token": 532224,
+      "indice_documento": 330,
+      "id_documento": 8467,
+      "sigla_centro": "CDSA"
+    },
+    {
+      "indice_janela": 2080,
+      "inicio_token": 532480,
+      "indice_documento": 330,
+      "id_documento": 8467,
+      "sigla_centro": "CDSA"
+    },
+    {
+      "indice_janela": 2086,
+      "inicio_token": 534016,
+      "indice_documento": 331,
+      "id_documento": 8469,
+      "sigla_centro": "CTRN"
+    },
+    {
+      "indice_janela": 2096,
+      "inicio_token": 536576,
+      "indice_documento": 333,
+      "id_documento": 8503,
+      "sigla_centro": "CTRN"
+    },
+    {
+      "indice_janela": 2109,
+      "inicio_token": 539904,
+      "indice_documento": 336,
+      "id_documento": 8611,
+      "sigla_centro": "CEEI"
+    },
+    {
+      "indice_janela": 2142,
+      "inicio_token": 548352,
+      "indice_documento": 343,
+      "id_documento": 8773,
+      "sigla_centro": "CFP"
+    },
+    {
+      "indice_janela": 2148,
+      "inicio_token": 549888,
+      "indice_documento": 343,
+      "id_documento": 8773,
+      "sigla_centro": "CFP"
+    },
+    {
+      "indice_janela": 2153,
+      "inicio_token": 551168,
+      "indice_documento": 343,
+      "id_documento": 8773,
+      "sigla_centro": "CFP"
+    },
+    {
+      "indice_janela": 2157,
+      "inicio_token": 552192,
+      "indice_documento": 344,
+      "id_documento": 8777,
+      "sigla_centro": "CES"
+    },
+    {
+      "indice_janela": 2162,
+      "inicio_token": 553472,
+      "indice_documento": 345,
+      "id_documento": 8785,
+      "sigla_centro": "CFP"
+    },
+    {
+      "indice_janela": 2163,
+      "inicio_token": 553728,
+      "indice_documento": 345,
+      "id_documento": 8785,
+      "sigla_centro": "CFP"
+    },
+    {
+      "indice_janela": 2171,
+      "inicio_token": 555776,
+      "indice_documento": 345,
+      "id_documento": 8785,
+      "sigla_centro": "CFP"
+    },
+    {
+      "indice_janela": 2177,
+      "inicio_token": 557312,
+      "indice_documento": 346,
+      "id_documento": 8787,
+      "sigla_centro": "CFP"
+    },
+    {
+      "indice_janela": 2189,
+      "inicio_token": 560384,
+      "indice_documento": 348,
+      "id_documento": 8835,
+      "sigla_centro": "CFP"
+    },
+    {
+      "indice_janela": 2240,
+      "inicio_token": 573440,
+      "indice_documento": 357,
+      "id_documento": 9017,
+      "sigla_centro": "CEEI"
+    },
+    {
+      "indice_janela": 2258,
+      "inicio_token": 578048,
+      "indice_documento": 361,
+      "id_documento": 9148,
+      "sigla_centro": "CFP"
+    },
+    {
+      "indice_janela": 2364,
+      "inicio_token": 605184,
+      "indice_documento": 379,
+      "id_documento": 9763,
+      "sigla_centro": "CEEI"
+    },
+    {
+      "indice_janela": 2375,
+      "inicio_token": 608000,
+      "indice_documento": 381,
+      "id_documento": 9785,
+      "sigla_centro": "CEEI"
+    },
+    {
+      "indice_janela": 2384,
+      "inicio_token": 610304,
+      "indice_documento": 381,
+      "id_documento": 9785,
+      "sigla_centro": "CEEI"
+    },
+    {
+      "indice_janela": 2389,
+      "inicio_token": 611584,
+      "indice_documento": 383,
+      "id_documento": 9814,
+      "sigla_centro": "CES"
+    },
+    {
+      "indice_janela": 2446,
+      "inicio_token": 626176,
+      "indice_documento": 396,
+      "id_documento": 10157,
+      "sigla_centro": "CFP"
+    },
+    {
+      "indice_janela": 2483,
+      "inicio_token": 635648,
+      "indice_documento": 402,
+      "id_documento": 10272,
+      "sigla_centro": "CFP"
+    },
+    {
+      "indice_janela": 2516,
+      "inicio_token": 644096,
+      "indice_documento": 406,
+      "id_documento": 10298,
+      "sigla_centro": "CTRN"
+    },
+    {
+      "indice_janela": 2521,
+      "inicio_token": 645376,
+      "indice_documento": 408,
+      "id_documento": 10334,
+      "sigla_centro": "CCTA"
+    },
+    {
+      "indice_janela": 2522,
+      "inicio_token": 645632,
+      "indice_documento": 408,
+      "id_documento": 10334,
+      "sigla_centro": "CCTA"
+    },
+    {
+      "indice_janela": 2571,
+      "inicio_token": 658176,
+      "indice_documento": 420,
+      "id_documento": 10548,
+      "sigla_centro": "CTRN"
+    },
+    {
+      "indice_janela": 2573,
+      "inicio_token": 658688,
+      "indice_documento": 420,
+      "id_documento": 10548,
+      "sigla_centro": "CTRN"
+    },
+    {
+      "indice_janela": 2580,
+      "inicio_token": 660480,
+      "indice_documento": 421,
+      "id_documento": 10560,
+      "sigla_centro": "CEEI"
+    },
+    {
+      "indice_janela": 2637,
+      "inicio_token": 675072,
+      "indice_documento": 433,
+      "id_documento": 10945,
+      "sigla_centro": "CES"
+    },
+    {
+      "indice_janela": 2659,
+      "inicio_token": 680704,
+      "indice_documento": 436,
+      "id_documento": 10995,
+      "sigla_centro": "CES"
+    },
+    {
+      "indice_janela": 2664,
+      "inicio_token": 681984,
+      "indice_documento": 437,
+      "id_documento": 11000,
+      "sigla_centro": "CDSA"
+    },
+    {
+      "indice_janela": 2670,
+      "inicio_token": 683520,
+      "indice_documento": 438,
+      "id_documento": 11019,
+      "sigla_centro": "CEEI"
+    },
+    {
+      "indice_janela": 2693,
+      "inicio_token": 689408,
+      "indice_documento": 441,
+      "id_documento": 11037,
+      "sigla_centro": "CCT"
+    },
+    {
+      "indice_janela": 2705,
+      "inicio_token": 692480,
+      "indice_documento": 446,
+      "id_documento": 11101,
+      "sigla_centro": "CCTA"
+    },
+    {
+      "indice_janela": 2723,
+      "inicio_token": 697088,
+      "indice_documento": 451,
+      "id_documento": 11308,
+      "sigla_centro": "CCTA"
+    },
+    {
+      "indice_janela": 2742,
+      "inicio_token": 701952,
+      "indice_documento": 455,
+      "id_documento": 11419,
+      "sigla_centro": "CEEI"
+    },
+    {
+      "indice_janela": 2755,
+      "inicio_token": 705280,
+      "indice_documento": 458,
+      "id_documento": 11456,
+      "sigla_centro": "CCJS"
+    },
+    {
+      "indice_janela": 2848,
+      "inicio_token": 729088,
+      "indice_documento": 479,
+      "id_documento": 12423,
+      "sigla_centro": "CCTA"
+    },
+    {
+      "indice_janela": 2854,
+      "inicio_token": 730624,
+      "indice_documento": 481,
+      "id_documento": 12489,
+      "sigla_centro": "CCTA"
+    },
+    {
+      "indice_janela": 2856,
+      "inicio_token": 731136,
+      "indice_documento": 482,
+      "id_documento": 12510,
+      "sigla_centro": "CCTA"
+    },
+    {
+      "indice_janela": 2898,
+      "inicio_token": 741888,
+      "indice_documento": 491,
+      "id_documento": 12841,
+      "sigla_centro": "CFP"
+    },
+    {
+      "indice_janela": 2909,
+      "inicio_token": 744704,
+      "indice_documento": 494,
+      "id_documento": 12979,
+      "sigla_centro": "CDSA"
+    },
+    {
+      "indice_janela": 2917,
+      "inicio_token": 746752,
+      "indice_documento": 494,
+      "id_documento": 12979,
+      "sigla_centro": "CDSA"
+    },
+    {
+      "indice_janela": 2940,
+      "inicio_token": 752640,
+      "indice_documento": 497,
+      "id_documento": 13223,
+      "sigla_centro": "CEEI"
+    },
+    {
+      "indice_janela": 2973,
+      "inicio_token": 761088,
+      "indice_documento": 503,
+      "id_documento": 13566,
+      "sigla_centro": "CCJS"
+    },
+    {
+      "indice_janela": 2986,
+      "inicio_token": 764416,
+      "indice_documento": 506,
+      "id_documento": 13646,
+      "sigla_centro": "CCJS"
+    },
+    {
+      "indice_janela": 2995,
+      "inicio_token": 766720,
+      "indice_documento": 508,
+      "id_documento": 13666,
+      "sigla_centro": "CSTR"
+    },
+    {
+      "indice_janela": 3001,
+      "inicio_token": 768256,
+      "indice_documento": 509,
+      "id_documento": 13678,
+      "sigla_centro": "CCJS"
+    },
+    {
+      "indice_janela": 3004,
+      "inicio_token": 769024,
+      "indice_documento": 510,
+      "id_documento": 13725,
+      "sigla_centro": "CCJS"
+    },
+    {
+      "indice_janela": 3007,
+      "inicio_token": 769792,
+      "indice_documento": 510,
+      "id_documento": 13725,
+      "sigla_centro": "CCJS"
+    },
+    {
+      "indice_janela": 3013,
+      "inicio_token": 771328,
+      "indice_documento": 512,
+      "id_documento": 13752,
+      "sigla_centro": "CES"
+    },
+    {
+      "indice_janela": 3030,
+      "inicio_token": 775680,
+      "indice_documento": 514,
+      "id_documento": 13836,
+      "sigla_centro": "CES"
+    },
+    {
+      "indice_janela": 3037,
+      "inicio_token": 777472,
+      "indice_documento": 517,
+      "id_documento": 13947,
+      "sigla_centro": "CCJS"
+    },
+    {
+      "indice_janela": 3042,
+      "inicio_token": 778752,
+      "indice_documento": 519,
+      "id_documento": 14017,
+      "sigla_centro": "CSTR"
+    },
+    {
+      "indice_janela": 3063,
+      "inicio_token": 784128,
+      "indice_documento": 523,
+      "id_documento": 14644,
+      "sigla_centro": "CCJS"
+    },
+    {
+      "indice_janela": 3065,
+      "inicio_token": 784640,
+      "indice_documento": 523,
+      "id_documento": 14644,
+      "sigla_centro": "CCJS"
+    },
+    {
+      "indice_janela": 3082,
+      "inicio_token": 788992,
+      "indice_documento": 523,
+      "id_documento": 14644,
+      "sigla_centro": "CCJS"
+    },
+    {
+      "indice_janela": 3098,
+      "inicio_token": 793088,
+      "indice_documento": 526,
+      "id_documento": 14720,
+      "sigla_centro": "CCJS"
+    },
+    {
+      "indice_janela": 3115,
+      "inicio_token": 797440,
+      "indice_documento": 529,
+      "id_documento": 14814,
+      "sigla_centro": "CCBS"
+    },
+    {
+      "indice_janela": 3116,
+      "inicio_token": 797696,
+      "indice_documento": 529,
+      "id_documento": 14814,
+      "sigla_centro": "CCBS"
+    },
+    {
+      "indice_janela": 3118,
+      "inicio_token": 798208,
+      "indice_documento": 529,
+      "id_documento": 14814,
+      "sigla_centro": "CCBS"
+    },
+    {
+      "indice_janela": 3123,
+      "inicio_token": 799488,
+      "indice_documento": 529,
+      "id_documento": 14814,
+      "sigla_centro": "CCBS"
+    },
+    {
+      "indice_janela": 3125,
+      "inicio_token": 800000,
+      "indice_documento": 529,
+      "id_documento": 14814,
+      "sigla_centro": "CCBS"
+    },
+    {
+      "indice_janela": 3137,
+      "inicio_token": 803072,
+      "indice_documento": 532,
+      "id_documento": 14864,
+      "sigla_centro": "CCBS"
+    },
+    {
+      "indice_janela": 3145,
+      "inicio_token": 805120,
+      "indice_documento": 532,
+      "id_documento": 14864,
+      "sigla_centro": "CCBS"
+    },
+    {
+      "indice_janela": 3147,
+      "inicio_token": 805632,
+      "indice_documento": 532,
+      "id_documento": 14864,
+      "sigla_centro": "CCBS"
+    },
+    {
+      "indice_janela": 3148,
+      "inicio_token": 805888,
+      "indice_documento": 532,
+      "id_documento": 14864,
+      "sigla_centro": "CCBS"
+    },
+    {
+      "indice_janela": 3149,
+      "inicio_token": 806144,
+      "indice_documento": 532,
+      "id_documento": 14864,
+      "sigla_centro": "CCBS"
+    },
+    {
+      "indice_janela": 3151,
+      "inicio_token": 806656,
+      "indice_documento": 532,
+      "id_documento": 14864,
+      "sigla_centro": "CCBS"
+    },
+    {
+      "indice_janela": 3159,
+      "inicio_token": 808704,
+      "indice_documento": 534,
+      "id_documento": 15048,
+      "sigla_centro": "CCBS"
+    },
+    {
+      "indice_janela": 3179,
+      "inicio_token": 813824,
+      "indice_documento": 537,
+      "id_documento": 15136,
+      "sigla_centro": "CCJS"
+    },
+    {
+      "indice_janela": 3197,
+      "inicio_token": 818432,
+      "indice_documento": 541,
+      "id_documento": 15356,
+      "sigla_centro": "CCJS"
+    },
+    {
+      "indice_janela": 3207,
+      "inicio_token": 820992,
+      "indice_documento": 543,
+      "id_documento": 15556,
+      "sigla_centro": "CCJS"
+    },
+    {
+      "indice_janela": 3231,
+      "inicio_token": 827136,
+      "indice_documento": 545,
+      "id_documento": 15575,
+      "sigla_centro": "CCJS"
+    },
+    {
+      "indice_janela": 3234,
+      "inicio_token": 827904,
+      "indice_documento": 546,
+      "id_documento": 15583,
+      "sigla_centro": "CCJS"
+    },
+    {
+      "indice_janela": 3236,
+      "inicio_token": 828416,
+      "indice_documento": 546,
+      "id_documento": 15583,
+      "sigla_centro": "CCJS"
+    },
+    {
+      "indice_janela": 3249,
+      "inicio_token": 831744,
+      "indice_documento": 548,
+      "id_documento": 15697,
+      "sigla_centro": "CCJS"
+    },
+    {
+      "indice_janela": 3251,
+      "inicio_token": 832256,
+      "indice_documento": 548,
+      "id_documento": 15697,
+      "sigla_centro": "CCJS"
+    },
+    {
+      "indice_janela": 3260,
+      "inicio_token": 834560,
+      "indice_documento": 549,
+      "id_documento": 15808,
+      "sigla_centro": "CCJS"
+    },
+    {
+      "indice_janela": 3261,
+      "inicio_token": 834816,
+      "indice_documento": 549,
+      "id_documento": 15808,
+      "sigla_centro": "CCJS"
+    },
+    {
+      "indice_janela": 3277,
+      "inicio_token": 838912,
+      "indice_documento": 551,
+      "id_documento": 15887,
+      "sigla_centro": "CCBS"
+    },
+    {
+      "indice_janela": 3278,
+      "inicio_token": 839168,
+      "indice_documento": 551,
+      "id_documento": 15887,
+      "sigla_centro": "CCBS"
+    },
+    {
+      "indice_janela": 3319,
+      "inicio_token": 849664,
+      "indice_documento": 559,
+      "id_documento": 16322,
+      "sigla_centro": "CCJS"
+    },
+    {
+      "indice_janela": 3343,
+      "inicio_token": 855808,
+      "indice_documento": 563,
+      "id_documento": 16790,
+      "sigla_centro": "CDSA"
+    },
+    {
+      "indice_janela": 3375,
+      "inicio_token": 864000,
+      "indice_documento": 567,
+      "id_documento": 17216,
+      "sigla_centro": "CCJS"
+    },
+    {
+      "indice_janela": 3384,
+      "inicio_token": 866304,
+      "indice_documento": 570,
+      "id_documento": 17356,
+      "sigla_centro": "CCJS"
+    },
+    {
+      "indice_janela": 3446,
+      "inicio_token": 882176,
+      "indice_documento": 594,
+      "id_documento": 18636,
+      "sigla_centro": "CCTA"
+    },
+    {
+      "indice_janela": 3518,
+      "inicio_token": 900608,
+      "indice_documento": 610,
+      "id_documento": 19042,
+      "sigla_centro": "CES"
+    },
+    {
+      "indice_janela": 3550,
+      "inicio_token": 908800,
+      "indice_documento": 622,
+      "id_documento": 19870,
+      "sigla_centro": "CEEI"
+    },
+    {
+      "indice_janela": 3599,
+      "inicio_token": 921344,
+      "indice_documento": 639,
+      "id_documento": 20353,
+      "sigla_centro": "CEEI"
+    },
+    {
+      "indice_janela": 3658,
+      "inicio_token": 936448,
+      "indice_documento": 657,
+      "id_documento": 20743,
+      "sigla_centro": "CCTA"
+    },
+    {
+      "indice_janela": 3685,
+      "inicio_token": 943360,
+      "indice_documento": 666,
+      "id_documento": 20932,
+      "sigla_centro": "CES"
+    },
+    {
+      "indice_janela": 3693,
+      "inicio_token": 945408,
+      "indice_documento": 669,
+      "id_documento": 20938,
+      "sigla_centro": "CEEI"
+    },
+    {
+      "indice_janela": 3724,
+      "inicio_token": 953344,
+      "indice_documento": 682,
+      "id_documento": 22045,
+      "sigla_centro": "CSTR"
+    },
+    {
+      "indice_janela": 3782,
+      "inicio_token": 968192,
+      "indice_documento": 694,
+      "id_documento": 22729,
+      "sigla_centro": "CH"
+    },
+    {
+      "indice_janela": 3814,
+      "inicio_token": 976384,
+      "indice_documento": 700,
+      "id_documento": 22833,
+      "sigla_centro": "CH"
+    },
+    {
+      "indice_janela": 3816,
+      "inicio_token": 976896,
+      "indice_documento": 700,
+      "id_documento": 22833,
+      "sigla_centro": "CH"
+    },
+    {
+      "indice_janela": 3826,
+      "inicio_token": 979456,
+      "indice_documento": 701,
+      "id_documento": 22898,
+      "sigla_centro": "CES"
+    },
+    {
+      "indice_janela": 3896,
+      "inicio_token": 997376,
+      "indice_documento": 714,
+      "id_documento": 23747,
+      "sigla_centro": "CTRN"
+    },
+    {
+      "indice_janela": 3906,
+      "inicio_token": 999936,
+      "indice_documento": 715,
+      "id_documento": 23751,
+      "sigla_centro": "CFP"
+    },
+    {
+      "indice_janela": 3920,
+      "inicio_token": 1003520,
+      "indice_documento": 717,
+      "id_documento": 23779,
+      "sigla_centro": "CTRN"
+    },
+    {
+      "indice_janela": 3923,
+      "inicio_token": 1004288,
+      "indice_documento": 718,
+      "id_documento": 23860,
+      "sigla_centro": "CSTR"
+    },
+    {
+      "indice_janela": 3924,
+      "inicio_token": 1004544,
+      "indice_documento": 718,
+      "id_documento": 23860,
+      "sigla_centro": "CSTR"
+    },
+    {
+      "indice_janela": 3957,
+      "inicio_token": 1012992,
+      "indice_documento": 733,
+      "id_documento": 24147,
+      "sigla_centro": "CSTR"
+    },
+    {
+      "indice_janela": 3976,
+      "inicio_token": 1017856,
+      "indice_documento": 740,
+      "id_documento": 24314,
+      "sigla_centro": "CSTR"
+    },
+    {
+      "indice_janela": 3979,
+      "inicio_token": 1018624,
+      "indice_documento": 741,
+      "id_documento": 24364,
+      "sigla_centro": "CSTR"
+    },
+    {
+      "indice_janela": 3987,
+      "inicio_token": 1020672,
+      "indice_documento": 744,
+      "id_documento": 24395,
+      "sigla_centro": "CSTR"
+    },
+    {
+      "indice_janela": 3993,
+      "inicio_token": 1022208,
+      "indice_documento": 746,
+      "id_documento": 24401,
+      "sigla_centro": "CES"
+    },
+    {
+      "indice_janela": 4014,
+      "inicio_token": 1027584,
+      "indice_documento": 748,
+      "id_documento": 24437,
+      "sigla_centro": "CTRN"
+    },
+    {
+      "indice_janela": 4024,
+      "inicio_token": 1030144,
+      "indice_documento": 749,
+      "id_documento": 24563,
+      "sigla_centro": "CES"
+    },
+    {
+      "indice_janela": 4026,
+      "inicio_token": 1030656,
+      "indice_documento": 749,
+      "id_documento": 24563,
+      "sigla_centro": "CES"
+    },
+    {
+      "indice_janela": 4034,
+      "inicio_token": 1032704,
+      "indice_documento": 752,
+      "id_documento": 24636,
+      "sigla_centro": "CES"
+    },
+    {
+      "indice_janela": 4063,
+      "inicio_token": 1040128,
+      "indice_documento": 762,
+      "id_documento": 24747,
+      "sigla_centro": "CSTR"
+    },
+    {
+      "indice_janela": 4066,
+      "inicio_token": 1040896,
+      "indice_documento": 763,
+      "id_documento": 24763,
+      "sigla_centro": "CSTR"
+    },
+    {
+      "indice_janela": 4071,
+      "inicio_token": 1042176,
+      "indice_documento": 765,
+      "id_documento": 24826,
+      "sigla_centro": "CSTR"
+    },
+    {
+      "indice_janela": 4077,
+      "inicio_token": 1043712,
+      "indice_documento": 767,
+      "id_documento": 24852,
+      "sigla_centro": "CES"
+    },
+    {
+      "indice_janela": 4095,
+      "inicio_token": 1048320,
+      "indice_documento": 772,
+      "id_documento": 24923,
+      "sigla_centro": "CCT"
+    },
+    {
+      "indice_janela": 4098,
+      "inicio_token": 1049088,
+      "indice_documento": 773,
+      "id_documento": 24927,
+      "sigla_centro": "CSTR"
+    },
+    {
+      "indice_janela": 4127,
+      "inicio_token": 1056512,
+      "indice_documento": 782,
+      "id_documento": 25078,
+      "sigla_centro": "CSTR"
+    },
+    {
+      "indice_janela": 4172,
+      "inicio_token": 1068032,
+      "indice_documento": 791,
+      "id_documento": 25507,
+      "sigla_centro": "CSTR"
+    },
+    {
+      "indice_janela": 4174,
+      "inicio_token": 1068544,
+      "indice_documento": 792,
+      "id_documento": 25516,
+      "sigla_centro": "CSTR"
+    },
+    {
+      "indice_janela": 4175,
+      "inicio_token": 1068800,
+      "indice_documento": 792,
+      "id_documento": 25516,
+      "sigla_centro": "CSTR"
+    },
+    {
+      "indice_janela": 4181,
+      "inicio_token": 1070336,
+      "indice_documento": 794,
+      "id_documento": 25540,
+      "sigla_centro": "CSTR"
+    },
+    {
+      "indice_janela": 4194,
+      "inicio_token": 1073664,
+      "indice_documento": 797,
+      "id_documento": 25649,
+      "sigla_centro": "CSTR"
+    },
+    {
+      "indice_janela": 4198,
+      "inicio_token": 1074688,
+      "indice_documento": 798,
+      "id_documento": 25672,
+      "sigla_centro": "CSTR"
+    },
+    {
+      "indice_janela": 4203,
+      "inicio_token": 1075968,
+      "indice_documento": 799,
+      "id_documento": 25690,
+      "sigla_centro": "CSTR"
+    },
+    {
+      "indice_janela": 4211,
+      "inicio_token": 1078016,
+      "indice_documento": 801,
+      "id_documento": 25770,
+      "sigla_centro": "CSTR"
+    },
+    {
+      "indice_janela": 4215,
+      "inicio_token": 1079040,
+      "indice_documento": 803,
+      "id_documento": 25779,
+      "sigla_centro": "CSTR"
+    },
+    {
+      "indice_janela": 4244,
+      "inicio_token": 1086464,
+      "indice_documento": 812,
+      "id_documento": 25988,
+      "sigla_centro": "CSTR"
+    },
+    {
+      "indice_janela": 4257,
+      "inicio_token": 1089792,
+      "indice_documento": 816,
+      "id_documento": 26037,
+      "sigla_centro": "CSTR"
+    },
+    {
+      "indice_janela": 4267,
+      "inicio_token": 1092352,
+      "indice_documento": 819,
+      "id_documento": 26152,
+      "sigla_centro": "CFP"
+    },
+    {
+      "indice_janela": 4270,
+      "inicio_token": 1093120,
+      "indice_documento": 820,
+      "id_documento": 26157,
+      "sigla_centro": "CCTA"
+    },
+    {
+      "indice_janela": 4274,
+      "inicio_token": 1094144,
+      "indice_documento": 821,
+      "id_documento": 26171,
+      "sigla_centro": "CCTA"
+    },
+    {
+      "indice_janela": 4304,
+      "inicio_token": 1101824,
+      "indice_documento": 830,
+      "id_documento": 26388,
+      "sigla_centro": "CTRN"
+    },
+    {
+      "indice_janela": 4305,
+      "inicio_token": 1102080,
+      "indice_documento": 830,
+      "id_documento": 26388,
+      "sigla_centro": "CTRN"
+    },
+    {
+      "indice_janela": 4309,
+      "inicio_token": 1103104,
+      "indice_documento": 831,
+      "id_documento": 26448,
+      "sigla_centro": "CEEI"
+    },
+    {
+      "indice_janela": 4328,
+      "inicio_token": 1107968,
+      "indice_documento": 836,
+      "id_documento": 26808,
+      "sigla_centro": "CES"
+    },
+    {
+      "indice_janela": 4335,
+      "inicio_token": 1109760,
+      "indice_documento": 837,
+      "id_documento": 26830,
+      "sigla_centro": "CEEI"
+    },
+    {
+      "indice_janela": 4384,
+      "inicio_token": 1122304,
+      "indice_documento": 848,
+      "id_documento": 27303,
+      "sigla_centro": "CDSA"
+    },
+    {
+      "indice_janela": 4387,
+      "inicio_token": 1123072,
+      "indice_documento": 849,
+      "id_documento": 27304,
+      "sigla_centro": "CH"
+    },
+    {
+      "indice_janela": 4462,
+      "inicio_token": 1142272,
+      "indice_documento": 864,
+      "id_documento": 27775,
+      "sigla_centro": "CCT"
+    },
+    {
+      "indice_janela": 4470,
+      "inicio_token": 1144320,
+      "indice_documento": 866,
+      "id_documento": 27796,
+      "sigla_centro": "CCT"
+    },
+    {
+      "indice_janela": 4479,
+      "inicio_token": 1146624,
+      "indice_documento": 868,
+      "id_documento": 27814,
+      "sigla_centro": "CCT"
+    },
+    {
+      "indice_janela": 4486,
+      "inicio_token": 1148416,
+      "indice_documento": 870,
+      "id_documento": 27853,
+      "sigla_centro": "CCT"
+    },
+    {
+      "indice_janela": 4493,
+      "inicio_token": 1150208,
+      "indice_documento": 871,
+      "id_documento": 27873,
+      "sigla_centro": "CCT"
+    },
+    {
+      "indice_janela": 4504,
+      "inicio_token": 1153024,
+      "indice_documento": 872,
+      "id_documento": 27995,
+      "sigla_centro": "CCT"
+    },
+    {
+      "indice_janela": 4542,
+      "inicio_token": 1162752,
+      "indice_documento": 879,
+      "id_documento": 28243,
+      "sigla_centro": "CCT"
+    },
+    {
+      "indice_janela": 4669,
+      "inicio_token": 1195264,
+      "indice_documento": 904,
+      "id_documento": 28812,
+      "sigla_centro": "CH"
+    },
+    {
+      "indice_janela": 4703,
+      "inicio_token": 1203968,
+      "indice_documento": 906,
+      "id_documento": 28825,
+      "sigla_centro": "CH"
+    },
+    {
+      "indice_janela": 4805,
+      "inicio_token": 1230080,
+      "indice_documento": 919,
+      "id_documento": 29134,
+      "sigla_centro": "CCBS"
+    },
+    {
+      "indice_janela": 4847,
+      "inicio_token": 1240832,
+      "indice_documento": 930,
+      "id_documento": 29824,
+      "sigla_centro": "CCBS"
+    },
+    {
+      "indice_janela": 4851,
+      "inicio_token": 1241856,
+      "indice_documento": 931,
+      "id_documento": 29873,
+      "sigla_centro": "CCJS"
+    },
+    {
+      "indice_janela": 4859,
+      "inicio_token": 1243904,
+      "indice_documento": 933,
+      "id_documento": 30645,
+      "sigla_centro": "CCTA"
+    },
+    {
+      "indice_janela": 4860,
+      "inicio_token": 1244160,
+      "indice_documento": 933,
+      "id_documento": 30645,
+      "sigla_centro": "CCTA"
+    },
+    {
+      "indice_janela": 4865,
+      "inicio_token": 1245440,
+      "indice_documento": 934,
+      "id_documento": 30652,
+      "sigla_centro": "CCBS"
+    },
+    {
+      "indice_janela": 4869,
+      "inicio_token": 1246464,
+      "indice_documento": 934,
+      "id_documento": 30652,
+      "sigla_centro": "CCBS"
+    },
+    {
+      "indice_janela": 4871,
+      "inicio_token": 1246976,
+      "indice_documento": 934,
+      "id_documento": 30652,
+      "sigla_centro": "CCBS"
+    },
+    {
+      "indice_janela": 4877,
+      "inicio_token": 1248512,
+      "indice_documento": 934,
+      "id_documento": 30652,
+      "sigla_centro": "CCBS"
+    },
+    {
+      "indice_janela": 4879,
+      "inicio_token": 1249024,
+      "indice_documento": 935,
+      "id_documento": 30671,
+      "sigla_centro": "CCTA"
+    },
+    {
+      "indice_janela": 4883,
+      "inicio_token": 1250048,
+      "indice_documento": 936,
+      "id_documento": 30674,
+      "sigla_centro": "CFP"
+    },
+    {
+      "indice_janela": 4888,
+      "inicio_token": 1251328,
+      "indice_documento": 937,
+      "id_documento": 30683,
+      "sigla_centro": "CCBS"
+    },
+    {
+      "indice_janela": 4897,
+      "inicio_token": 1253632,
+      "indice_documento": 939,
+      "id_documento": 30747,
+      "sigla_centro": "CCBS"
+    },
+    {
+      "indice_janela": 4900,
+      "inicio_token": 1254400,
+      "indice_documento": 940,
+      "id_documento": 30772,
+      "sigla_centro": "CCBS"
+    },
+    {
+      "indice_janela": 4903,
+      "inicio_token": 1255168,
+      "indice_documento": 940,
+      "id_documento": 30772,
+      "sigla_centro": "CCBS"
+    },
+    {
+      "indice_janela": 4928,
+      "inicio_token": 1261568,
+      "indice_documento": 945,
+      "id_documento": 30826,
+      "sigla_centro": "CES"
+    },
+    {
+      "indice_janela": 4930,
+      "inicio_token": 1262080,
+      "indice_documento": 946,
+      "id_documento": 30843,
+      "sigla_centro": "CEEI"
+    },
+    {
+      "indice_janela": 4935,
+      "inicio_token": 1263360,
+      "indice_documento": 947,
+      "id_documento": 30927,
+      "sigla_centro": "CCTA"
+    },
+    {
+      "indice_janela": 4936,
+      "inicio_token": 1263616,
+      "indice_documento": 947,
+      "id_documento": 30927,
+      "sigla_centro": "CCTA"
+    },
+    {
+      "indice_janela": 4961,
+      "inicio_token": 1270016,
+      "indice_documento": 954,
+      "id_documento": 31224,
+      "sigla_centro": "CSTR"
+    },
+    {
+      "indice_janela": 4978,
+      "inicio_token": 1274368,
+      "indice_documento": 957,
+      "id_documento": 31608,
+      "sigla_centro": "CCJS"
+    },
+    {
+      "indice_janela": 5015,
+      "inicio_token": 1283840,
+      "indice_documento": 958,
+      "id_documento": 31892,
+      "sigla_centro": "CTRN"
+    },
+    {
+      "indice_janela": 5022,
+      "inicio_token": 1285632,
+      "indice_documento": 960,
+      "id_documento": 32077,
+      "sigla_centro": "CCT"
+    },
+    {
+      "indice_janela": 5041,
+      "inicio_token": 1290496,
+      "indice_documento": 962,
+      "id_documento": 32180,
+      "sigla_centro": "CES"
+    },
+    {
+      "indice_janela": 5088,
+      "inicio_token": 1302528,
+      "indice_documento": 968,
+      "id_documento": 32930,
+      "sigla_centro": "CDSA"
+    },
+    {
+      "indice_janela": 5096,
+      "inicio_token": 1304576,
+      "indice_documento": 970,
+      "id_documento": 33150,
+      "sigla_centro": "CCJS"
+    },
+    {
+      "indice_janela": 5104,
+      "inicio_token": 1306624,
+      "indice_documento": 971,
+      "id_documento": 33169,
+      "sigla_centro": "CES"
+    },
+    {
+      "indice_janela": 5132,
+      "inicio_token": 1313792,
+      "indice_documento": 977,
+      "id_documento": 33398,
+      "sigla_centro": "CTRN"
+    },
+    {
+      "indice_janela": 5157,
+      "inicio_token": 1320192,
+      "indice_documento": 980,
+      "id_documento": 33707,
+      "sigla_centro": "CH"
+    },
+    {
+      "indice_janela": 5169,
+      "inicio_token": 1323264,
+      "indice_documento": 983,
+      "id_documento": 33844,
+      "sigla_centro": "CH"
+    },
+    {
+      "indice_janela": 5178,
+      "inicio_token": 1325568,
+      "indice_documento": 983,
+      "id_documento": 33844,
+      "sigla_centro": "CH"
+    },
+    {
+      "indice_janela": 5201,
+      "inicio_token": 1331456,
+      "indice_documento": 983,
+      "id_documento": 33844,
+      "sigla_centro": "CH"
+    },
+    {
+      "indice_janela": 5204,
+      "inicio_token": 1332224,
+      "indice_documento": 983,
+      "id_documento": 33844,
+      "sigla_centro": "CH"
+    },
+    {
+      "indice_janela": 5206,
+      "inicio_token": 1332736,
+      "indice_documento": 984,
+      "id_documento": 33908,
+      "sigla_centro": "CSTR"
+    },
+    {
+      "indice_janela": 5217,
+      "inicio_token": 1335552,
+      "indice_documento": 986,
+      "id_documento": 34751,
+      "sigla_centro": "CCTA"
+    },
+    {
+      "indice_janela": 5228,
+      "inicio_token": 1338368,
+      "indice_documento": 989,
+      "id_documento": 35103,
+      "sigla_centro": "CDSA"
+    },
+    {
+      "indice_janela": 5258,
+      "inicio_token": 1346048,
+      "indice_documento": 993,
+      "id_documento": 35333,
+      "sigla_centro": "CH"
+    },
+    {
+      "indice_janela": 5284,
+      "inicio_token": 1352704,
+      "indice_documento": 994,
+      "id_documento": 35500,
+      "sigla_centro": "CH"
+    },
+    {
+      "indice_janela": 5289,
+      "inicio_token": 1353984,
+      "indice_documento": 995,
+      "id_documento": 35619,
+      "sigla_centro": "CDSA"
+    },
+    {
+      "indice_janela": 5307,
+      "inicio_token": 1358592,
+      "indice_documento": 999,
+      "id_documento": 35826,
+      "sigla_centro": "CES"
+    },
+    {
+      "indice_janela": 5317,
+      "inicio_token": 1361152,
+      "indice_documento": 1000,
+      "id_documento": 35838,
+      "sigla_centro": "CH"
+    },
+    {
+      "indice_janela": 5334,
+      "inicio_token": 1365504,
+      "indice_documento": 1002,
+      "id_documento": 36080,
+      "sigla_centro": "CFP"
+    },
+    {
+      "indice_janela": 5377,
+      "inicio_token": 1376512,
+      "indice_documento": 1008,
+      "id_documento": 36232,
+      "sigla_centro": "CH"
+    },
+    {
+      "indice_janela": 5386,
+      "inicio_token": 1378816,
+      "indice_documento": 1008,
+      "id_documento": 36232,
+      "sigla_centro": "CH"
+    },
+    {
+      "indice_janela": 5397,
+      "inicio_token": 1381632,
+      "indice_documento": 1009,
+      "id_documento": 36270,
+      "sigla_centro": "CDSA"
+    },
+    {
+      "indice_janela": 5398,
+      "inicio_token": 1381888,
+      "indice_documento": 1009,
+      "id_documento": 36270,
+      "sigla_centro": "CDSA"
+    },
+    {
+      "indice_janela": 5447,
+      "inicio_token": 1394432,
+      "indice_documento": 1016,
+      "id_documento": 37164,
+      "sigla_centro": "CEEI"
+    },
+    {
+      "indice_janela": 5454,
+      "inicio_token": 1396224,
+      "indice_documento": 1018,
+      "id_documento": 37247,
+      "sigla_centro": "CH"
+    },
+    {
+      "indice_janela": 5474,
+      "inicio_token": 1401344,
+      "indice_documento": 1022,
+      "id_documento": 37348,
+      "sigla_centro": "CCJS"
+    },
+    {
+      "indice_janela": 5489,
+      "inicio_token": 1405184,
+      "indice_documento": 1024,
+      "id_documento": 37397,
+      "sigla_centro": "CCJS"
+    },
+    {
+      "indice_janela": 5496,
+      "inicio_token": 1406976,
+      "indice_documento": 1026,
+      "id_documento": 37588,
+      "sigla_centro": "CCT"
+    },
+    {
+      "indice_janela": 5501,
+      "inicio_token": 1408256,
+      "indice_documento": 1027,
+      "id_documento": 37611,
+      "sigla_centro": "CEEI"
+    },
+    {
+      "indice_janela": 5597,
+      "inicio_token": 1432832,
+      "indice_documento": 1046,
+      "id_documento": 39249,
+      "sigla_centro": "CFP"
+    },
+    {
+      "indice_janela": 5626,
+      "inicio_token": 1440256,
+      "indice_documento": 1052,
+      "id_documento": 40266,
+      "sigla_centro": "CTRN"
+    },
+    {
+      "indice_janela": 5628,
+      "inicio_token": 1440768,
+      "indice_documento": 1052,
+      "id_documento": 40266,
+      "sigla_centro": "CTRN"
+    },
+    {
+      "indice_janela": 5644,
+      "inicio_token": 1444864,
+      "indice_documento": 1055,
+      "id_documento": 40702,
+      "sigla_centro": "CCTA"
+    },
+    {
+      "indice_janela": 5646,
+      "inicio_token": 1445376,
+      "indice_documento": 1055,
+      "id_documento": 40702,
+      "sigla_centro": "CCTA"
+    },
+    {
+      "indice_janela": 5650,
+      "inicio_token": 1446400,
+      "indice_documento": 1056,
+      "id_documento": 40892,
+      "sigla_centro": "CFP"
+    },
+    {
+      "indice_janela": 5657,
+      "inicio_token": 1448192,
+      "indice_documento": 1057,
+      "id_documento": 40929,
+      "sigla_centro": "CFP"
+    },
+    {
+      "indice_janela": 5690,
+      "inicio_token": 1456640,
+      "indice_documento": 1061,
+      "id_documento": 41155,
+      "sigla_centro": "CFP"
+    },
+    {
+      "indice_janela": 5701,
+      "inicio_token": 1459456,
+      "indice_documento": 1063,
+      "id_documento": 41291,
+      "sigla_centro": "CTRN"
+    },
+    {
+      "indice_janela": 5727,
+      "inicio_token": 1466112,
+      "indice_documento": 1070,
+      "id_documento": 41807,
+      "sigla_centro": "CSTR"
+    },
+    {
+      "indice_janela": 5793,
+      "inicio_token": 1483008,
+      "indice_documento": 1080,
+      "id_documento": 42550,
+      "sigla_centro": "CES"
+    },
+    {
+      "indice_janela": 5806,
+      "inicio_token": 1486336,
+      "indice_documento": 1084,
+      "id_documento": 43063,
+      "sigla_centro": "CCTA"
+    },
+    {
+      "indice_janela": 5812,
+      "inicio_token": 1487872,
+      "indice_documento": 1086,
+      "id_documento": 43068,
+      "sigla_centro": "CCTA"
+    },
+    {
+      "indice_janela": 5843,
+      "inicio_token": 1495808,
+      "indice_documento": 1092,
+      "id_documento": 43211,
+      "sigla_centro": "CCTA"
+    },
+    {
+      "indice_janela": 5860,
+      "inicio_token": 1500160,
+      "indice_documento": 1097,
+      "id_documento": 43499,
+      "sigla_centro": "CCTA"
+    },
+    {
+      "indice_janela": 5877,
+      "inicio_token": 1504512,
+      "indice_documento": 1100,
+      "id_documento": 43604,
+      "sigla_centro": "CDSA"
+    },
+    {
+      "indice_janela": 5883,
+      "inicio_token": 1506048,
+      "indice_documento": 1101,
+      "id_documento": 43747,
+      "sigla_centro": "CCTA"
+    },
+    {
+      "indice_janela": 5928,
+      "inicio_token": 1517568,
+      "indice_documento": 1105,
+      "id_documento": 43942,
+      "sigla_centro": "CCBS"
+    },
+    {
+      "indice_janela": 5932,
+      "inicio_token": 1518592,
+      "indice_documento": 1106,
+      "id_documento": 43956,
+      "sigla_centro": "CCBS"
+    },
+    {
+      "indice_janela": 5933,
+      "inicio_token": 1518848,
+      "indice_documento": 1106,
+      "id_documento": 43956,
+      "sigla_centro": "CCBS"
+    },
+    {
+      "indice_janela": 5934,
+      "inicio_token": 1519104,
+      "indice_documento": 1106,
+      "id_documento": 43956,
+      "sigla_centro": "CCBS"
+    },
+    {
+      "indice_janela": 5955,
+      "inicio_token": 1524480,
+      "indice_documento": 1111,
+      "id_documento": 44285,
+      "sigla_centro": "CCJS"
+    },
+    {
+      "indice_janela": 5974,
+      "inicio_token": 1529344,
+      "indice_documento": 1116,
+      "id_documento": 44581,
+      "sigla_centro": "CFP"
+    },
+    {
+      "indice_janela": 5991,
+      "inicio_token": 1533696,
+      "indice_documento": 1118,
+      "id_documento": 44639,
+      "sigla_centro": "CEEI"
+    },
+    {
+      "indice_janela": 5994,
+      "inicio_token": 1534464,
+      "indice_documento": 1119,
+      "id_documento": 44689,
+      "sigla_centro": "CCT"
+    },
+    {
+      "indice_janela": 6006,
+      "inicio_token": 1537536,
+      "indice_documento": 1122,
+      "id_documento": 44753,
+      "sigla_centro": "CCJS"
+    },
+    {
+      "indice_janela": 6065,
+      "inicio_token": 1552640,
+      "indice_documento": 1133,
+      "id_documento": 45299,
+      "sigla_centro": "CCTA"
+    },
+    {
+      "indice_janela": 6069,
+      "inicio_token": 1553664,
+      "indice_documento": 1134,
+      "id_documento": 45390,
+      "sigla_centro": "CEEI"
+    },
+    {
+      "indice_janela": 6080,
+      "inicio_token": 1556480,
+      "indice_documento": 1136,
+      "id_documento": 45942,
+      "sigla_centro": "CDSA"
+    },
+    {
+      "indice_janela": 6097,
+      "inicio_token": 1560832,
+      "indice_documento": 1139,
+      "id_documento": 46115,
+      "sigla_centro": "CDSA"
+    },
+    {
+      "indice_janela": 6099,
+      "inicio_token": 1561344,
+      "indice_documento": 1139,
+      "id_documento": 46115,
+      "sigla_centro": "CDSA"
+    },
+    {
+      "indice_janela": 6103,
+      "inicio_token": 1562368,
+      "indice_documento": 1140,
+      "id_documento": 46118,
+      "sigla_centro": "CFP"
+    },
+    {
+      "indice_janela": 6121,
+      "inicio_token": 1566976,
+      "indice_documento": 1143,
+      "id_documento": 46314,
+      "sigla_centro": "CES"
+    },
+    {
+      "indice_janela": 6131,
+      "inicio_token": 1569536,
+      "indice_documento": 1146,
+      "id_documento": 46539,
+      "sigla_centro": "CTRN"
+    },
+    {
+      "indice_janela": 6139,
+      "inicio_token": 1571584,
+      "indice_documento": 1147,
+      "id_documento": 46931,
+      "sigla_centro": "CCT"
+    },
+    {
+      "indice_janela": 6153,
+      "inicio_token": 1575168,
+      "indice_documento": 1149,
+      "id_documento": 47227,
+      "sigla_centro": "CCBS"
+    },
+    {
+      "indice_janela": 6155,
+      "inicio_token": 1575680,
+      "indice_documento": 1149,
+      "id_documento": 47227,
+      "sigla_centro": "CCBS"
+    },
+    {
+      "indice_janela": 6159,
+      "inicio_token": 1576704,
+      "indice_documento": 1150,
+      "id_documento": 47293,
+      "sigla_centro": "CCBS"
+    },
+    {
+      "indice_janela": 6161,
+      "inicio_token": 1577216,
+      "indice_documento": 1150,
+      "id_documento": 47293,
+      "sigla_centro": "CCBS"
+    }
+  ]
+}

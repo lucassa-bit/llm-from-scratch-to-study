@@ -1,0 +1,77 @@
+{
+  "experimento": "mtp",
+  "especificacao": {
+    "versao": 1,
+    "experimento": "mtp",
+    "configuracao": {
+      "tamanho_vocabulario": 16000,
+      "tamanho_contexto": 256,
+      "dimensao": 256,
+      "qtd_cabecas": 4,
+      "qtd_blocos": 4,
+      "dropout": 0.1,
+      "usar_sdpa": true,
+      "tipo_modelo": "mtp",
+      "dimensao_latente": 64
+    },
+    "plano": {
+      "passos": 13424,
+      "tokens_por_passo": 2048,
+      "tokens_planejados": 27492352,
+      "janelas_disponiveis": 107394
+    },
+    "scheduler": {
+      "total_passos": 13424,
+      "warmup_passos": 1342,
+      "lr_max": 0.0003,
+      "lr_min": 3e-05,
+      "lr_inicial": 3e-05
+    },
+    "lote": 8,
+    "semente": 42,
+    "tokenizador_sha256": "37c5e992abbbd79d3aa320207b90a41bb3d8f7aeee74d434e5255a9ced8ba7d2",
+    "dados": {
+      "assinatura_treino": "6297f3f3673d854a56594376ce33ffef1799f834292c0f99653cfcdc1a053ed9",
+      "assinatura_validacao": "2e279e918acee2790903a1c9a30ba862713a9fe624cd2fe330bd2d78bfb749af"
+    },
+    "exposicao": {
+      "tokens_disponiveis": 27492935,
+      "janelas_disponiveis": 107394,
+      "janelas_consumidas": 107392,
+      "janelas_unicas": 107392,
+      "janelas_repetidas": 0,
+      "epocas_equivalentes_janelas": 0.9999813769856789,
+      "ordem_sha256": "ff955361c43563d5e4f55183236d46870547df8b18317663235497f656fa3d15"
+    },
+    "assinatura_codigo": "f7281845049fca221b4eec2eb0de041ec37303c93db9e48ce11c4b70509c3661",
+    "pytorch": "2.14.1+cu130",
+    "objetivo": "media_CE_t1_t2_t3"
+  },
+  "tokens_processados": 27492352,
+  "parametros_totais": 19606016,
+  "parametros_ativos_treino": 19606016,
+  "parametros_ativos_inferencia": 11414016,
+  "alvos_auxiliares": [
+    27492352,
+    27492352
+  ],
+  "validacao_melhor": {
+    "passo": 13424,
+    "tokens": 27492352,
+    "tokens_avaliados": 1578445,
+    "nll_nats": 7457942.8291015625,
+    "loss": 4.724867086975829,
+    "perplexidade": 112.71551601831112,
+    "bytes_utf8": 7899671,
+    "bpb": 1.36202344816363
+  },
+  "tempo_treino_s": 289.7712793140174,
+  "tempo_parede_s": 564.9133032730003,
+  "tokens_por_segundo_treino": 94876.04177019652,
+  "pico_memoria_alocada_mib": 1459.2978515625,
+  "updates_ignorados_amp": 1,
+  "sha256_checkpoints": {
+    "modelo.pt": "c2fb21103177779a0b5717a743e08a690415d787e6de850abeafa47bf3267a70",
+    "modelo_melhor.pt": "dd8aacf83f9b91cc9a3e2b70e3253970af5af28886d2ce263b4397a8e117a3bc"
+  }
+}

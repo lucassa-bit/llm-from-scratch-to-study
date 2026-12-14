@@ -1,0 +1,30 @@
+[
+  {
+    "experimento": "mla",
+    "arquivo": "gpt_opcionais_fase4(2).ipynb",
+    "sha256_notebook": "a3e89de2c4982c00c1092680d706a7e3142d2e5082cd71fe98069742110f2da7",
+    "assinatura_codigo": "f7281845049fca221b4eec2eb0de041ec37303c93db9e48ce11c4b70509c3661",
+    "observacao": "Resumo extraído das saídas; checkpoints binários não recebidos nem re-hasheados nesta consolidação."
+  },
+  {
+    "experimento": "mtp",
+    "arquivo": "gpt_opcionais_fase4(4).ipynb",
+    "sha256_notebook": "1222e0ae271643b2c2dec3bdfea60b6ef07eb3e8303e210817de3f99c1c04a7b",
+    "assinatura_codigo": "f7281845049fca221b4eec2eb0de041ec37303c93db9e48ce11c4b70509c3661",
+    "observacao": "Resumo extraído das saídas; checkpoints binários não recebidos nem re-hasheados nesta consolidação."
+  },
+  {
+    "experimento": "vocab_8k",
+    "arquivo": "gpt_opcionais_fase4_vocab_8k.ipynb",
+    "sha256_notebook": "9a0e58ab630c1c9f518daadfdce875231ab1fa2f2d629d90690f9f1b75178a2a",
+    "assinatura_codigo": "820a48bcbb4dcdc0db87a9d0a5cf38441c807fd5df9b14ca8ba5d787551d5b49",
+    "observacao": "Resumo extraído das saídas; checkpoints binários não recebidos nem re-hasheados nesta consolidação."
+  },
+  {
+    "experimento": "vocab_32k",
+    "arquivo": "gpt_opcionais_fase4(8).ipynb",
+    "sha256_notebook": "0a0ced060b9718e0ab6f7ad4e73b5ea04ce0e3c5e52fa943a5a7aec21accf5c0",
+    "assinatura_codigo": "820a48bcbb4dcdc0db87a9d0a5cf38441c807fd5df9b14ca8ba5d787551d5b49",
+    "observacao": "Resumo extraído das saídas; checkpoints binários não recebidos nem re-hasheados nesta consolidação."
+  }
+]

@@ -1,0 +1,5 @@
+contexto,lote,camadas,dtype,vanilla_payload_bytes,mla_payload_bytes,economia_percentual,natureza
+32,1,4,fp16,131072,16384,87.5,Calculado da arquitetura; não extraído dos CSVs de cache do computador de execução
+64,1,4,fp16,262144,32768,87.5,Calculado da arquitetura; não extraído dos CSVs de cache do computador de execução
+128,1,4,fp16,524288,65536,87.5,Calculado da arquitetura; não extraído dos CSVs de cache do computador de execução
+256,1,4,fp16,1048576,131072,87.5,Calculado da arquitetura; não extraído dos CSVs de cache do computador de execução

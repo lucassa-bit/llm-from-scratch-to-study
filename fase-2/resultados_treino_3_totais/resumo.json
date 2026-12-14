@@ -1,0 +1,103 @@
+{
+  "experimento": "treino_3_totais",
+  "especificacao": {
+    "versao": 1,
+    "experimento": "treino_3_totais",
+    "configuracao_base": {
+      "tamanho_vocabulario": 16000,
+      "tamanho_contexto": 256,
+      "dimensao": 256,
+      "qtd_cabecas": 4,
+      "qtd_blocos": 4,
+      "dropout": 0.1,
+      "usar_sdpa": true
+    },
+    "configuracao_moe": {
+      "dimensao_interna": 127,
+      "qtd_especialistas": 8,
+      "top_k": 2
+    },
+    "alpha_balanceamento": 0.01,
+    "reducao_auxiliar": "media_dos_blocos",
+    "plano": {
+      "passos": 13424,
+      "tokens_por_passo": 2048,
+      "tokens_planejados": 27492352,
+      "janelas_disponiveis": 107394
+    },
+    "tamanho_lote": 8,
+    "semente": 42,
+    "assinatura_tokenizador": "37c5e992abbbd79d3aa320207b90a41bb3d8f7aeee74d434e5255a9ced8ba7d2",
+    "assinatura_treino": "6297f3f3673d854a56594376ce33ffef1799f834292c0f99653cfcdc1a053ed9",
+    "assinatura_validacao": "2e279e918acee2790903a1c9a30ba862713a9fe624cd2fe330bd2d78bfb749af",
+    "checkpoint_vanilla_sha256": "0d3cf770df8388343d10ef1299f6c25cb99071a7c02b13e04bb2aa1b8603cc0c",
+    "pytorch": "2.14.1+cu130"
+  },
+  "epocas_concluidas": 1,
+  "passos_concluidos": 13424,
+  "tokens_processados": 27492352,
+  "parametros_totais": 11412960,
+  "parametros_ativos_convencao_planejada": 9843192,
+  "diferenca_percentual_orcamento_parametros": -0.009251783070919123,
+  "validacao_melhor": {
+    "passo": 13424,
+    "tokens": 27492352,
+    "tokens_avaliados": 1578445,
+    "nll_nats": 7395009.87109375,
+    "loss": 4.684996861527484,
+    "perplexidade": 108.30993237990438,
+    "bytes_utf8": 7899671,
+    "bpb": 1.3505301763012518
+  },
+  "tempo_treino_s": 495.79319294085144,
+  "tempo_parede_s": 683.5220476220002,
+  "tokens_por_segundo_treino": 55451.24941495488,
+  "pico_memoria_alocada_mib": 657.91796875,
+  "updates_ignorados_amp": 3,
+  "contagens_por_bloco": [
+    [
+      6677560,
+      7116547,
+      6455109,
+      6288931,
+      7331613,
+      6626739,
+      6888911,
+      7599294
+    ],
+    [
+      7077039,
+      7645132,
+      5230253,
+      6138193,
+      7392495,
+      7900704,
+      6305319,
+      7295569
+    ],
+    [
+      6543495,
+      3340254,
+      6368452,
+      8532858,
+      4179273,
+      6874157,
+      9124163,
+      10022052
+    ],
+    [
+      8717692,
+      6048505,
+      6614673,
+      3409410,
+      5809142,
+      10328022,
+      5971594,
+      8085666
+    ]
+  ],
+  "sha256_checkpoints": {
+    "moe.pt": "4b38339953af4901aa19eb9b52fb0c6ff1426d191d376dfccbcdd6643c1a5c09",
+    "moe_melhor.pt": "4a3d4e9789307b1cc8078378c75a8b89d88994ffa5ed3f40e1f5891823859762"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "especificacao": {
+    "vocabulario": 8000,
+    "sha256_train": "6297f3f3673d854a56594376ce33ffef1799f834292c0f99653cfcdc1a053ed9",
+    "tokenizador_referencia": "37c5e992abbbd79d3aa320207b90a41bb3d8f7aeee74d434e5255a9ced8ba7d2",
+    "tokenizers": "0.23.3",
+    "min_frequency": 2
+  },
+  "sha256": "ce0a7d4925852af3e09ad0a5df213f2d59865ea5ef58a51df6533a753c08b4ba"
+}

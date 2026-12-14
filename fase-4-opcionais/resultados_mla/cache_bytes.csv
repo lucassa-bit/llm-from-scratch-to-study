@@ -1,0 +1,9 @@
+modelo,batch,tokens_cache,dtype,bytes_cache_persistente
+Vanilla,1,32,fp16,131072
+Vanilla,1,64,fp16,262144
+Vanilla,1,128,fp16,524288
+Vanilla,1,256,fp16,1048576
+MLA conjunta,1,32,fp16,16384
+MLA conjunta,1,64,fp16,32768
+MLA conjunta,1,128,fp16,65536
+MLA conjunta,1,256,fp16,131072
