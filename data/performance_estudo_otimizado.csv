@@ -1,0 +1,2 @@
+numero_epoca,tokens_processados_treino,tokens_processados_validacao,erro_treino,erro_validacao,tokens_por_segundo_treino,tokens_por_segundo_validacao,maximo_memoria_usada_treino,maximo_memoria_usada_validacao,tempo_treino,tempo_validacao
+21,4320,4288,5.733869821053964,8.438014073158378,6944.0437061867,10530.361355350882,55.20654296875,51.0927734375,0.6221159000124317,0.4072034999844618
