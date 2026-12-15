@@ -300,7 +300,7 @@ Uma semente não permite medir variabilidade ou significância. Os achados são 
 
 **Situação:** a nova série contém os quatro treinos obrigatórios concluídos: vanilla, MoE-A, MoE-T e RMSNorm + SwiGLU. Os quatro experimentos opcionais da fase 4 também foram concluídos. O README geral, o artigo e a distribuição de pesos devem refletir os números e hashes desta série.
 
-O avaliador `evaluate.py` está implementado e conferido em CUDA. O alinhamento do artigo e da apresentação e uma eventual interface de treino por comando permanecem no fechamento da entrega. O conjunto de teste não foi avaliado; após sua liberação, os checkpoints registrados devem ser avaliados sem retreino ou seleção pelo teste, com inclusão do BPB no prazo da atividade.
+O avaliador `evaluate.py` está implementado e conferido em CUDA. O alinhamento do artigo e da apresentação permanece no fechamento da entrega. O conjunto de teste não foi avaliado; após sua liberação, os checkpoints registrados devem ser avaliados sem retreino ou seleção pelo teste, com inclusão do BPB no prazo da atividade.
 
 ## Referências
 

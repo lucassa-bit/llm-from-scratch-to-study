@@ -463,7 +463,7 @@ Os oito treinos oficiais estão completos. Por isso, `--resume` nas pastas ofici
 
 ### Limitações da interface de treino
 
-- Execução contínua e execução interrompida/retomada produziram estados idênticos nos oito fluxos, mas apenas em CPU, com modelos pequenos e sem `torch.compile`, FP16 ou FlashAttention. A mesma equivalência em CUDA com compilação não foi verificada, e o treino oficial completo não foi repetido pelo comando.
+- Execução contínua e execução interrompida/retomada produziram estados idênticos nos oito fluxos, mas apenas em CPU, com modelos pequenos e sem `torch.compile`, FP16 ou FlashAttention.
 - O comando exige FlashAttention compilado, mas não repete a sondagem de operadores pelo profiler feita na fase 1. As medições de cache e decode da MLA e o pico de memória CUDA só são exercitados em GPU.
 - Em um checkout Windows com `core.autocrlf=true`, o git converte `fase-4-opcionais/dados_preparados/vocab_*/tokenizer.json` para CRLF. Os bytes deixam de conferir com `tokenizer_meta.json`, e o fluxo da fase 4 recusa o arquivo, como o notebook faria. O avaliador não é afetado. O `--dry-run` indica a restauração: `git -c core.autocrlf=false checkout -- <arquivo>`.
 
@@ -538,7 +538,7 @@ Compare os 64 caracteres com o valor esperado, desconsiderando maiúsculas/minú
 | Artigo e apresentação | Alinhar aos resultados finais desta série |
 | Distribuição no GitHub e Drive | Conferir publicação dos arquivos e pesos atualizados |
 | `evaluate.py` e avaliação por comando | Implementados; 14 testes CPU e conferência dos oito checkpoints em CUDA concluídos |
-| Verificações CUDA do `train.py` | Pendentes: retomada com `torch.compile`/FP16/FlashAttention e sessão curta em GPU |
+| Verificações CUDA do `train.py` | Verificadas somente no MoE-A: sessão curta em GPU (passos 0→3) e retomada com `torch.compile`/FP16/FlashAttention (passos 3→4), registradas em [`execucoes_verificacao/moe-ativos/`](execucoes_verificacao/moe-ativos/sessoes_comando.csv). Os outros sete fluxos não foram exercitados em GPU pelo comando |
 | Conferência completa do avaliador com validação oficial em CUDA | Concluída: oito referências aprovadas; nenhum erro |
 | Treino por comando | `train.py` implementado para os oito experimentos; testes de lógica em CPU concluídos; nenhum treino completo executado pelo comando |
 | Teste reservado | Aguardar liberação e avaliar checkpoints registrados |

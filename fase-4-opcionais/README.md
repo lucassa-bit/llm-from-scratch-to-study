@@ -30,12 +30,7 @@ Cada pasta de resultados contém `modelo.pt`, `modelo_melhor.pt`, `resumo.json`,
 
 Os BPEs e caches específicos ficam em `dados_preparados/vocab_8k/` e `dados_preparados/vocab_32k/`. Cada pasta contém `tokenizer.json`, `tokenizer_meta.json` e `tokens_cache.pt`.
 
-A consolidação deste README acrescenta:
-
-- `dados/comparacao_opcionais.csv` e `.json`: tabela dos quatro opcionais com o vanilla;
-- `dados/checkpoints_sha256.csv`: hashes dos oito pesos;
-- `dados/tokenizadores_sha256.csv`: hashes dos arquivos BPE e assinaturas dos tokenizadores;
-- `figuras/`: gráficos consolidados, derivados dos resumos e CSVs desta rodada.
+A consolidação deste README acrescenta `figuras/`, com gráficos derivados dos resumos e CSVs desta rodada. Os hashes dos pesos ficam em `sha256_checkpoints` de cada `resumo.json`, e a comparação com o vanilla, em `comparacao_vanilla.csv` de cada pasta de resultados.
 
 Os pesos, caches e arquivos complementares ignorados pelo Git são distribuídos pela [pasta do Google Drive](https://drive.google.com/drive/folders/1reauX7LgtiufapgeYf9qsxkKj0AQcMZj). Preserve os caminhos relativos ao restaurar a entrega.
 
@@ -73,7 +68,7 @@ O modelo mantém o tronco e a cabeça principal e acrescenta duas cabeças linea
 
 Os dois BPEs foram treinados exclusivamente no treino, com o processamento da referência e seus tokens especiais. O tamanho do embedding de entrada e da cabeça de logits acompanha o vocabulário; o tronco Transformer mantém a configuração base.
 
-Os arquivos `tokenizer.json` foram conferidos contra `tokenizer_meta.json`, e os tamanhos de 8.000 e 32.000 entradas foram verificados. Os hashes físicos e as assinaturas registradas na execução estão em `dados/tokenizadores_sha256.csv`; são conceitos diferentes, pois a assinatura usa a serialização do tokenizador.
+Os arquivos `tokenizer.json` foram conferidos contra `tokenizer_meta.json`, e os tamanhos de 8.000 e 32.000 entradas foram verificados. O hash físico de cada `tokenizer.json` fica em `tokenizer_meta.json` (campo `sha256`), e a assinatura registrada na execução, em `especificacao.tokenizador_sha256` do `resumo.json`; são conceitos diferentes, pois a assinatura usa a serialização do tokenizador.
 
 ## Protocolo experimental
 

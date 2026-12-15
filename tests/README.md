@@ -77,8 +77,8 @@ As pequenas diferenças observadas são compatíveis com diferenças numéricas 
 
 ### Evidências versionadas
 
-- [JSON completo](avaliacoes/val_20261215T080824_084156Z/resultados.json).
-- [CSV da conferência](avaliacoes/val_20261215T080824_084156Z/resultados.csv).
+- [JSON completo](../avaliacoes/val_20261215T080824_084156Z/resultados.json).
+- [CSV da conferência](../avaliacoes/val_20261215T080824_084156Z/resultados.csv).
 
 A pasta `avaliacoes/val_20261215T080824_084156Z/` é o registro da avaliação completa. O arquivo enviado também continha uma avaliação anterior apenas do vanilla no Windows, com backend matemático; esse registro não é a evidência dos oito modelos e não integra esta atualização.
 
