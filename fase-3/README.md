@@ -132,7 +132,7 @@ python evaluate.py --model rmsnorm-swiglu --split val --device cuda --check-refe
 
 A avaliação usa o tokenizador correspondente a cada checkpoint. O teste reservado permanece separado e não foi avaliado.
 
-Consulte a [conferência geral](../VALIDACAO_AVALIADOR.md) e as [evidências em JSON](../avaliacoes/val_20261215T080824_084156Z/resultados.json). Os valores das tabelas desta fase continuam sendo os resumos congelados.
+Consulte a [conferência geral](../tests/README.md) e as [evidências em JSON](../avaliacoes/val_20261215T080824_084156Z/resultados.json). Os valores das tabelas desta fase continuam sendo os resumos congelados.
 
 Salve o notebook com o nome exato `gpt_rmsnorm_swiglu_fase3.ipynb`, pois o código utiliza esse caminho na assinatura. Confira a localização da fase, dos dados e da pasta vanilla na inicialização. `PASTA_VANILLA_MANUAL` permite apontar para a referência quando ela não for encontrada automaticamente.
 

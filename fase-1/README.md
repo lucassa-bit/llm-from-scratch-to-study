@@ -119,7 +119,7 @@ python evaluate.py --model vanilla --split val --device cuda --check-reference
 
 A avaliação usa o tokenizador correspondente a cada checkpoint. O teste reservado permanece separado e não foi avaliado.
 
-Consulte a [conferência geral](../VALIDACAO_AVALIADOR.md) e as [evidências em JSON](../avaliacoes/val_20261215T080824_084156Z/resultados.json). Os valores das tabelas desta fase continuam sendo os resumos congelados.
+Consulte a [conferência geral](../tests/README.md) e as [evidências em JSON](../avaliacoes/val_20261215T080824_084156Z/resultados.json). Os valores das tabelas desta fase continuam sendo os resumos congelados.
 
 ### Preparar o ambiente
 

@@ -128,7 +128,7 @@ python evaluate.py --model moe-totais --split val --device cuda --check-referenc
 
 A avaliação usa o tokenizador correspondente a cada checkpoint. O teste reservado permanece separado e não foi avaliado.
 
-Consulte a [conferência geral](../VALIDACAO_AVALIADOR.md) e as [evidências em JSON](../avaliacoes/val_20261215T080824_084156Z/resultados.json). Os valores das tabelas desta fase continuam sendo os resumos congelados.
+Consulte a [conferência geral](../tests/README.md) e as [evidências em JSON](../avaliacoes/val_20261215T080824_084156Z/resultados.json). Os valores das tabelas desta fase continuam sendo os resumos congelados.
 
 Para consultar uma entrega concluída, mantenha os checkpoints em suas pastas e execute as células necessárias. `criar_execucao_moe` retoma o estado compatível existente. Se o orçamento já estiver completo, `treinar_moe` informa a conclusão e não acrescenta passos. Reexecutar análises e gerações pode substituir seus arquivos de saída; preserve o pacote congelado como registro da rodada.
 

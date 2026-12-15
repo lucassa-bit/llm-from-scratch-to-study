@@ -32,19 +32,19 @@ Esses achados descrevem uma semente, um corpus e uma configuração pequena. Nã
 
 ## Organização do projeto
 
-| Caminho | Conteúdo |
-|---|---|
-| [`fase-1/`](fase-1/README.md) | GPT vanilla, benchmark cumulativo das otimizações e referência congelada |
-| [`fase-2/`](fase-2/README.md) | Dois MoEs e análises de utilização e roteamento dos especialistas |
-| [`fase-3/`](fase-3/README.md) | Comparação conjunta RMSNorm + SwiGLU com o vanilla |
-| [`fase-4-opcionais/`](fase-4-opcionais/README.md) | MLA, MTP, BPE 8k e BPE 32k |
-| `data/` | Tokenizador de referência, textos, Parquets e caches usados pelos notebooks |
-| [`evaluate.py`](evaluate.py) | Entrada de avaliação por comando para os oito modelos |
-| [`llm_eval/`](llm_eval/) | Arquiteturas e implementação do avaliador, sem executar notebooks |
-| [`requirements-evaluate.txt`](requirements-evaluate.txt) | Dependência auxiliar do avaliador; PyTorch instalado separadamente |
-| [`tests/test_evaluate.py`](tests/test_evaluate.py) | Testes com modelos pequenos e dados temporários |
-| [`VALIDACAO_AVALIADOR.md`](VALIDACAO_AVALIADOR.md) | Verificações realizadas e limites da validação local |
-| [`avaliacoes/val_20261215T080824_084156Z/`](avaliacoes/val_20261215T080824_084156Z/resultados.json) | Conferência completa dos oito modelos em CUDA, com JSON e CSV versionáveis |
+| Caminho                                                                                             | Conteúdo                                                                    |
+| --------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| [`fase-1/`](fase-1/README.md)                                                                       | GPT vanilla, benchmark cumulativo das otimizações e referência congelada    |
+| [`fase-2/`](fase-2/README.md)                                                                       | Dois MoEs e análises de utilização e roteamento dos especialistas           |
+| [`fase-3/`](fase-3/README.md)                                                                       | Comparação conjunta RMSNorm + SwiGLU com o vanilla                          |
+| [`fase-4-opcionais/`](fase-4-opcionais/README.md)                                                   | MLA, MTP, BPE 8k e BPE 32k                                                  |
+| `data/`                                                                                             | Tokenizador de referência, textos, Parquets e caches usados pelos notebooks |
+| [`evaluate.py`](evaluate.py)                                                                        | Entrada de avaliação por comando para os oito modelos                       |
+| [`llm_eval/`](llm_eval/)                                                                            | Arquiteturas e implementação do avaliador, sem executar notebooks           |
+| [`requirements-evaluate.txt`](requirements-evaluate.txt)                                            | Dependência auxiliar do avaliador; PyTorch instalado separadamente          |
+| [`tests/test_evaluate.py`](tests/test_evaluate.py)                                                  | Testes com modelos pequenos e dados temporários                             |
+| [`tests/README.md`](tests/README.md)                                                  | Verificações realizadas e limites da validação local                        |
+| [`avaliacoes/val_20261215T080824_084156Z/`](avaliacoes/val_20261215T080824_084156Z/resultados.json) | Conferência completa dos oito modelos em CUDA, com JSON e CSV versionáveis  |
 
 Cada fase possui um README com o mesmo conjunto de tópicos: objetivos e conclusões, arquivos, dados, arquitetura, protocolo, ambiente, execução, qualidade, eficiência, análises específicas, gerações, integridade, limitações e referências.
 
@@ -120,7 +120,7 @@ No vocabulário de referência, o orçamento corresponde a uma época planejada 
 | GPU | NVIDIA GeForce RTX 5060, 8 GB |
 | Kernel Jupyter | LLM - WSL CUDA |
 
-O pipeline utiliza **FP16 com GradScaler**, **FlashAttention via SDPA**, **AdamW fused** e **`torch.compile`**. Na fase 1, o profiler observou operadores FlashAttention no forward e no backward, incluindo a etapa compilada do benchmark. As variantes incluem verificações de componentes e do pipeline antes do treino.
+O pipeline utiliza **FP16 com GradScaler**, **FlashAttention via SDPA**, **AdamW fused** e `torch.compile`. Na fase 1, o profiler observou operadores FlashAttention no forward e no backward, incluindo a etapa compilada do benchmark. As variantes incluem verificações de componentes e do pipeline antes do treino.
 
 As versões acima descrevem o ambiente da execução registrada. A instalação detalhada está no [README da fase 1](fase-1/README.md); a fase 2 também utiliza `pyarrow` para os metadados. As dependências auxiliares não estão integralmente fixadas em um ambiente reproduzível neste pacote.
 
@@ -284,7 +284,7 @@ Os oito melhores checkpoints são avaliados **sequencialmente**, com liberação
 | BPE 8k | 1,369981764 | 1,369982060 | 0,000000296 | Aprovada |
 | BPE 32k | 1,290523671 | 1,290523468 | 0,000000202 | Aprovada |
 
-Evidências: [resultados completos em JSON](avaliacoes/val_20261215T080824_084156Z/resultados.json) e [tabela em CSV](avaliacoes/val_20261215T080824_084156Z/resultados.csv). O ambiente registrado usa CUDA, FP16, FlashAttention, PyTorch `2.14.1+cu130` e tokenizers `0.23.3`. Detalhes em [VALIDACAO_AVALIADOR.md](VALIDACAO_AVALIADOR.md). As tabelas principais preservam as métricas congeladas dos resumos; esta tabela documenta a reavaliação independente.
+Evidências: [resultados completos em JSON](avaliacoes/val_20261215T080824_084156Z/resultados.json) e [tabela em CSV](avaliacoes/val_20261215T080824_084156Z/resultados.csv). O ambiente registrado usa CUDA, FP16, FlashAttention, PyTorch `2.14.1+cu130` e tokenizers `0.23.3`. Detalhes em [tests/README.md](tests/README.md). As tabelas principais preservam as métricas congeladas dos resumos; esta tabela documenta a reavaliação independente.
 
 ### Avaliar apenas um modelo
 

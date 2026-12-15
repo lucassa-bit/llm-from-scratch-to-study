@@ -1,11 +1,9 @@
 # Ambiente completo da série: notebooks das fases 1-4, avaliador e testes.
 # O PyTorch fixado corresponde ao ambiente registrado (2.14.1 + CUDA 13.0).
 # Para outra versão de CUDA ou CPU, troque o índice abaixo (ex.: .../whl/cu128
-# ou .../whl/cpu) ou instale o PyTorch antes e use requirements-evaluate.txt.
+# ou .../whl/cpu) ou instale o PyTorch.
 --extra-index-url https://download.pytorch.org/whl/cu130
 torch==2.14.1
-
--r requirements-evaluate.txt
 
 numpy
 matplotlib
@@ -17,5 +15,5 @@ jupyter_client
 
 # Dependência auxiliar do avaliador (evaluate.py, llm_eval/ e tests/).
 # O PyTorch não está aqui: instale-o antes, com a build adequada ao seu ambiente
-# (CUDA ou CPU), ou use requirements.txt para o ambiente completo da série.
+# (CUDA ou CPU).
 tokenizers>=0.23
