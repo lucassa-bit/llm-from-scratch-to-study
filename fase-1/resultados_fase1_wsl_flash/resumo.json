@@ -21,22 +21,22 @@
   "tokens_processados": 27492352,
   "validacao_melhor": {
     "tokens_avaliados": 1578445,
-    "loss": 4.583598754091112,
-    "perplexidade": 97.86595674628738,
-    "nll_nats": 7234958.535401344,
+    "loss": 4.583627016285018,
+    "perplexidade": 97.86872269201942,
+    "nll_nats": 7235003.145720005,
     "bytes_utf8": 7899671,
-    "bpb": 1.3213004440388465
+    "bpb": 1.3213085910978195
   },
-  "tempo_treino_s": 199.50971030696746,
-  "tempo_parede_s": 331.2575290270006,
+  "tempo_treino_s": 173.6771095019667,
+  "tempo_parede_s": 311.9278674879997,
   "updates_ignorados_amp": 3,
   "parametros_totais": 11414016,
   "parametros_ativos_convencao_densa": 11414016,
   "convencao_parametros_ativos": "Todos os parâmetros do modelo denso",
-  "pico_memoria_alocada_mib": 717.28955078125,
-  "tokens_por_segundo_treino": 137799.56854079943,
+  "pico_memoria_alocada_mib": 605.248046875,
+  "tokens_por_segundo_treino": 158295.77126678676,
   "sha256_checkpoints": {
-    "gpt_corpus.pt": "0d3cf770df8388343d10ef1299f6c25cb99071a7c02b13e04bb2aa1b8603cc0c",
-    "gpt_corpus_melhor.pt": "c2e9fc93e007594ba53a073e43b13b38b53d7efd1e774538b5417bb6ea03ed67"
+    "gpt_corpus.pt": "73390ec0bf18f7ce12265c4fe736ab472f9eb8872c6eb7203a67c646cf48435e",
+    "gpt_corpus_melhor.pt": "0b927a4084ead457c25d142710cf30c52f735af0be0e14e3021e1259b73db539"
   }
 }

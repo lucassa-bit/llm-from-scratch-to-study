@@ -1,407 +1,447 @@
-# GPT em português: vanilla, Mixture of Experts e extensões
+# LLM do zero — estudo de arquiteturas e otimizações
 
-Projeto da disciplina de Modelos de Linguagem do Mestrado em Ciência da Computação da UFCG.
+Implementação e avaliação de um GPT reduzido treinado do zero sobre um corpus acadêmico da UFCG, desenvolvido para a atividade de LLMs da pós-graduação em Computação da UFCG.
 
-**Autor:** Lucas Santos Andrade.
+O projeto compara um modelo vanilla, duas configurações Mixture of Experts (MoE), uma variante com RMSNorm + SwiGLU e quatro extensões opcionais: MLA, MTP e vocabulários BPE de 8k e 32k. A configuração base tem quatro blocos, dimensão 256 e contexto de 256 tokens. Não utiliza pesos pré-treinados e não corresponde ao GPT-2 de 124 milhões de parâmetros.
 
-Implementação e estudo experimental de um Transformer decoder-only treinado do zero em introduções de trabalhos acadêmicos da UFCG. O projeto compara um vanilla reduzido com duas variantes Mixture of Experts (MoE), uma modificação conjunta RMSNorm + SwiGLU e extensões opcionais: MLA, multi-token prediction e vocabulários BPE de 8k e 32k.
+**Situação da série:** os oito treinos foram concluídos, com **27.492.352 tokens principais por modelo**. O benchmark das quatro otimizações foi realizado na fase 1. Os resultados abaixo são de validação; o teste reservado ainda não foi avaliado.
 
-Os notebooks mantêm a organização **Funções → Classes → Implementação**. Cada experimento tem seus próprios checkpoints e logs. As comparações usam orçamento fixo de tokens principais, contexto e semente; diferenças de parâmetros, supervisão e exposição ao texto são declaradas.
+## Acesso rápido
 
-## Status
+- [Organização do projeto](#organização-do-projeto)
+- [Dados e checkpoints](#dados-tokenizadores-e-checkpoints)
+- [Protocolo experimental](#protocolo-experimental)
+- [Resultados de qualidade](#resultados-de-qualidade)
+- [Resultados de eficiência](#resultados-de-eficiência)
+- [Avaliação pelo terminal](#avaliação-pelo-terminal)
+- [Como consultar os notebooks e retomar](#como-consultar-executar-e-retomar)
+- [Situação da entrega](#limitações-e-situação-da-entrega)
 
-| Etapa | Situação das execuções |
+## Objetivos e principais conclusões
+
+| Questão | Resultado observado nesta série |
 |---|---|
-| Treino 1: vanilla otimizado e benchmark das otimizações | Concluído |
-| Treinos 2 e 3: MoE por orçamento de ativos/totais | Concluídos |
-| Utilização dos especialistas, categorias, centros e áreas | Análises realizadas |
-| Treino 4: RMSNorm + SwiGLU | Concluído |
-| Extensões: MLA, MTP, vocabulário 8k e 32k | Quatro treinos adicionais concluídos |
-| Avaliação no teste reservado | Aguardando disponibilização do conjunto pelo professor |
+| As quatro otimizações melhoram a execução do vanilla? | O pipeline completo alcançou **2,32×** o throughput do baseline do benchmark, com **25,1% menos pico de memória alocada**. |
+| MoE melhora a qualidade com ativos ou totais próximos ao vanilla? | O MoE com ativos aproximados melhorou o BPB, com mais parâmetros totais e menor throughput. O MoE com totais aproximados apresentou pior BPB. |
+| RMSNorm + SwiGLU melhora o resultado com parâmetros próximos? | Houve pequena redução de BPB, de **1,321309 para 1,318003**, sem ganho de throughput. |
+| MLA economiza cache e acelera o decode? | O cache persistente diminuiu **87,5%**, mas o decode mediano ficou aproximadamente **5,92% mais lento** no teste realizado. |
+| MTP melhora a previsão principal? | A adaptação com duas cabeças auxiliares apresentou pior BPB e maior custo de treino. |
+| Alterar o vocabulário melhora a relação entre qualidade e custo? | BPE 8k reduziu parâmetros e memória, com pior BPB. BPE 32k apresentou o menor BPB observado, com maior capacidade e exposição distinta ao corpus. |
 
-Os resultados abaixo são de **validação**. Não representam avaliação no conjunto de teste. As execuções concluídas não garantem, por si só, que todos os artefatos já estejam versionados no repositório; confira o checklist de entrega ao final.
+Esses achados descrevem uma semente, um corpus e uma configuração pequena. Não demonstram superioridade geral das arquiteturas. O orçamento de tokens principais é igual, mas FLOPs, supervisão auxiliar, parâmetros e exposição a bytes não são iguais em todos os experimentos.
 
 ## Organização do projeto
 
-Caminhos utilizados na execução local. `fase 1`, `fase1` e `fase-1` são aceitos por alguns notebooks como localização do vanilla; neste README, a forma padronizada é `fase-1`.
-
 | Caminho | Conteúdo |
 |---|---|
-| `data/train.txt` e `data/val.txt` | Textos originais de treino e validação |
-| `data/train.parquet` e `data/val.parquet` | Documentos e metadados para as análises MoE |
-| `data/tokenizer.json` | BPE de referência com vocabulário de 16k |
-| `data/tokens_cache_fase1.pt` | Cache 16k, quando disponível e compatível |
-| `fase-1/gpt_vanilla_fase1.ipynb` | Vanilla e benchmark de desempenho |
-| `fase-1/resultados_fase1_wsl_flash/` | Resultados e checkpoints vanilla |
-| `fase-2/gpt_moe_fase2.ipynb` | Notebook de referência da fase MoE; use o nome efetivamente salvo no projeto |
-| `fase-2/resultados_treino_2_ativos/` | MoE com ativos aproximados aos do vanilla |
-| `fase-2/resultados_treino_3_totais/` | MoE com totais aproximados aos do vanilla |
-| `fase-2/analise_moe/` | Manifestos, roteamento, CSVs, gráficos e gerações |
-| `fase-3/gpt_rmsnorm_swiglu_fase3.ipynb` | Modificação conjunta RMSNorm + SwiGLU |
-| `fase-3/resultados_treino_4_rmsnorm_swiglu/` | Resultados do treino 4 |
-| `fase-4-opcionais/gpt_opcionais_fase4.ipynb` | Seleção e execução das extensões opcionais |
-| `fase-4-opcionais/dados_preparados/` | Tokenizadores e caches de 8k/32k |
-| `fase-4-opcionais/resultados_mla/` | Resultados MLA e medições de cache/decode |
-| `fase-4-opcionais/resultados_mtp/` | Resultados MTP |
-| `fase-4-opcionais/resultados_vocab_8k/` | Resultados com BPE 8k |
-| `fase-4-opcionais/resultados_vocab_32k/` | Resultados com BPE 32k |
-| `fase-4-consolidada/` | README dos opcionais, relatório, tabelas, gráficos, resumos e evidências |
+| [`fase-1/`](fase-1/README.md) | GPT vanilla, benchmark cumulativo das otimizações e referência congelada |
+| [`fase-2/`](fase-2/README.md) | Dois MoEs e análises de utilização e roteamento dos especialistas |
+| [`fase-3/`](fase-3/README.md) | Comparação conjunta RMSNorm + SwiGLU com o vanilla |
+| [`fase-4-opcionais/`](fase-4-opcionais/README.md) | MLA, MTP, BPE 8k e BPE 32k |
+| `data/` | Tokenizador de referência, textos, Parquets e caches usados pelos notebooks |
+| [`evaluate.py`](evaluate.py) | Entrada de avaliação por comando para os oito modelos |
+| [`llm_eval/`](llm_eval/) | Arquiteturas e implementação do avaliador, sem executar notebooks |
+| [`requirements-evaluate.txt`](requirements-evaluate.txt) | Dependência auxiliar do avaliador; PyTorch instalado separadamente |
+| [`tests/test_evaluate.py`](tests/test_evaluate.py) | Testes com modelos pequenos e dados temporários |
+| [`VALIDACAO_AVALIADOR.md`](VALIDACAO_AVALIADOR.md) | Verificações realizadas e limites da validação local |
+| `avaliacoes/` | Saídas novas da avaliação, separadas dos resultados congelados |
 
-Os pacotes anteriores podem ter usado `fase-4`; a execução final ocorreu em `fase-4-opcionais`. Não renomeie pastas de uma execução ativa sem conferir os caminhos do notebook. A pasta consolidada documenta as execuções e não substitui as pastas de resultados.
+Cada fase possui um README com o mesmo conjunto de tópicos: objetivos e conclusões, arquivos, dados, arquitetura, protocolo, ambiente, execução, qualidade, eficiência, análises específicas, gerações, integridade, limitações e referências.
 
-## Ambiente
+| Fase | Notebook | Pasta dos resultados oficiais |
+|---|---|---|
+| 1 | [`gpt_vanilla_fase1.ipynb`](fase-1/gpt_vanilla_fase1.ipynb) | `fase-1/resultados_fase1_wsl_flash/` |
+| 2 | [`gpt_moe_fase2.ipynb`](fase-2/gpt_moe_fase2.ipynb) | `fase-2/resultados_treino_2_ativos/` e `resultados_treino_3_totais/` |
+| 3 | [`gpt_rmsnorm_swiglu_fase3.ipynb`](fase-3/gpt_rmsnorm_swiglu_fase3.ipynb) | `fase-3/resultados_treino_4_rmsnorm_swiglu/` |
+| 4 | [`gpt_mla_fase4.ipynb`](fase-4-opcionais/gpt_mla_fase4.ipynb) | `fase-4-opcionais/resultados_mla/` |
+| 4 | [`gpt_mtp_fase4.ipynb`](fase-4-opcionais/gpt_mtp_fase4.ipynb) | `fase-4-opcionais/resultados_mtp/` |
+| 4 | [`gpt_vocab_8k_fase4.ipynb`](fase-4-opcionais/gpt_vocab_8k_fase4.ipynb) | `fase-4-opcionais/resultados_vocab_8k/` |
+| 4 | [`gpt_vocab_32k_fase4.ipynb`](fase-4-opcionais/gpt_vocab_32k_fase4.ipynb) | `fase-4-opcionais/resultados_vocab_32k/` |
 
-As execuções reportadas usaram Ubuntu via WSL2, Python 3.12.3, PyTorch **2.14.1+cu130** e GPU **NVIDIA GeForce RTX 5060 de 8 GB**. Os números não foram medidos numa T4.
+Os notebooks organizam as definições e a execução em **Funções → Classes → Implementação**, com explicações em Markdown antes dos blocos de código.
 
-O ambiente Python utilizado está em `/home/lucas/ambientes/llm`, com o kernel **LLM - WSL CUDA**. O suporte ao backend FlashAttention foi verificado no WSL. A instalação Windows utilizada anteriormente não possuía esse backend compilado.
+## Dados, tokenizadores e checkpoints
 
-### Ambiente já existente
+O corpus contém **20.722 documentos de treino** e **1.152 de validação**, distribuídos por 11 centros. O BPE de referência possui 16.000 entradas e produz 27.492.935 tokens no treino e 1.578.446 na validação.
 
-No terminal Ubuntu/WSL:
+- `data/train.txt` e `data/val.txt`: textos completos, preservando bytes, ordem e separadores da série.
+- `data/tokenizer.json`: BPE 16k usado no vanilla, nos MoEs, em RMSNorm + SwiGLU, MLA e MTP.
+- `data/train.parquet` e `data/val.parquet`: documentos e metadados necessários às análises da fase 2.
+- `data/tokens_cache_fase1.pt`: cache intermediário, reutilizado somente quando compatível com os dados e o tokenizador.
+- `fase-4-opcionais/dados_preparados/vocab_8k/` e `vocab_32k/`: tokenizadores, metadados e caches específicos dos novos vocabulários.
 
-```bash
-cd /mnt/d/llm-from-scratch
-source /home/lucas/ambientes/llm/bin/activate
-```
+Os BPEs 8k e 32k foram treinados exclusivamente no conjunto de treino. Cada checkpoint precisa ser associado ao seu próprio tokenizador; o BPE 16k não é compatível com os pesos 8k ou 32k.
 
-Confira a instalação:
+Os dados de treino também são disponibilizados no [Hugging Face](https://huggingface.co/datasets/lucassa-bit/train-llm-from-scratch). Para reproduzir esta série, preserve a preparação e as assinaturas registradas nos experimentos; baixar o dataset isoladamente não garante textos com bytes e separadores idênticos.
 
-```bash
-python - <<'PY'
-import sys
-import torch
+### Checkpoints e arquivos de dados
 
-print('Python:', sys.executable)
-print('PyTorch:', torch.__version__)
-print('CUDA disponível:', torch.cuda.is_available())
-print('FlashAttention compilado:', torch.backends.cuda.is_flash_attention_available())
-if torch.cuda.is_available():
-    print('GPU:', torch.cuda.get_device_name(0))
-PY
-```
+Os checkpoints e arquivos complementares são distribuídos no [Google Drive](https://drive.google.com/drive/folders/1reauX7LgtiufapgeYf9qsxkKj0AQcMZj).
 
-Para os treinos oficiais, os indicadores CUDA e FlashAttention devem ser `True`. Disponibilidade compilada, isoladamente, não comprova que todo formato de entrada utiliza o backend; os testes de execução dos notebooks também devem passar.
+A estrutura de pastas corresponde à do repositório. Após baixar, copie os arquivos para os caminhos correspondentes, a partir da raiz do projeto. Confira se os pesos são os desta série: o conteúdo atual da pasta remota não foi verificado diretamente na preparação deste README.
 
-### Preparar um ambiente novo
-
-Execute somente se precisar criar um ambiente, usando um Python compatível com o pacote observado. Não é necessário reinstalar o ambiente que já executou os treinos.
-
-```bash
-python3 -m venv /home/lucas/ambientes/llm
-source /home/lucas/ambientes/llm/bin/activate
-python -m pip install --upgrade pip
-python -m pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cu130
-python -m pip install tokenizers numpy matplotlib pandas pyarrow jupyterlab ipykernel nbconvert
-python -m ipykernel install --user --name llm-wsl-cuda --display-name "LLM - WSL CUDA"
-```
-
-Essas instruções especificam a versão observada do PyTorch; a compatibilidade com a GPU também depende do driver do host. As demais dependências acima não estão fixadas por versão. Para registrar o ambiente completo efetivamente utilizado:
-
-```bash
-python -m pip freeze > requirements-wsl.txt
-```
-
-O arquivo gerado deve ser conferido e versionado. Este comando registra o ambiente atual, não recupera automaticamente as versões históricas caso elas tenham mudado após os treinos.
-
-Abra o projeto no VS Code conectado ao WSL e selecione o kernel **LLM - WSL CUDA**. Como alternativa, inicie JupyterLab a partir do ambiente ativado:
-
-```bash
-python -m jupyterlab
-```
-
-## Dados
-
-O corpus contém introduções de trabalhos acadêmicos da UFCG. O treino possui **20.722 documentos**, a validação **1.152**, distribuídos por 11 centros. Os Parquets conservam metadados, incluindo `sigla_centro`, usados na análise de roteamento.
-
-O tokenizador de referência gera **27.492.935 tokens de treino** e **1.578.446 de validação**. A avaliação 16k contabiliza 1.578.445 alvos de próximo token. O texto de validação tem **7.899.671 bytes UTF-8**.
-
-Os textos utilizam o separador `\n<|endoftext|>\n` entre documentos, preservando o formato do corpus de referência. Não recrie `train.txt`/`val.txt` a partir dos Parquets com outra ordem, limpeza ou separação para avaliar os checkpoints existentes: os hashes dos dados precisam coincidir.
-
-Os BPEs 8k e 32k foram treinados somente em `train.txt`. Validação e teste não são usados para ajustar tokenizadores. O 16k é o tokenizador de referência pedido no item específico da trilha de pós-graduação.
+Os hashes SHA-256 esperados estão em `sha256_checkpoints`, nos arquivos `resumo.json` de cada experimento, e nas tabelas de integridade dos READMEs das fases. Arquivos `.pt`, `.pth`, `.zip` e os dados abrangidos pelo `.gitignore` são distribuídos separadamente do Git. Arquivos de ambiente com credenciais, como `.env`, devem permanecer privados.
 
 ## Protocolo experimental
 
-| Item | Configuração |
+| Item | Configuração comum |
 |---|---:|
 | Blocos Transformer | 4 |
-| Cabeças de atenção | 4 |
+| Cabeças por bloco | 4 |
 | Dimensão do modelo | 256 |
 | Contexto | 256 tokens |
 | Dropout | 0,1 |
-| Tamanho do lote | 8 |
+| Lote | 8 sequências |
 | Tokens principais por passo | 2.048 |
-| Passos por configuração | 13.424 |
-| Tokens principais por configuração | 27.492.352 |
+| Passos por experimento | 13.424 |
+| Tokens principais por experimento | 27.492.352 |
 | Semente | 42 |
 | Warmup | 1.342 passos |
-| Learning rate inicial / máximo / mínimo | 3e-5 / 3e-4 / 3e-5 |
-| Decaimento após warmup | Cosine |
+| LR inicial / máximo / mínimo | 3e-5 / 3e-4 / 3e-5 |
 | Gradient clipping | Norma 1,0 |
+| Weight decay | 0,1 em matrizes; zero em vetores |
+| Validação | Inicial e aproximadamente a cada 10% do orçamento |
+| Checkpoints periódicos | A cada 500 passos |
 
-As quatro otimizações são FP16 com GradScaler, FlashAttention via `scaled_dot_product_attention`, AdamW fused e `torch.compile`. Não houve busca diferenciada de learning rate para favorecer uma variante. Loss, perplexidade e BPB de validação excluem a loss auxiliar MoE e os horizontes auxiliares MTP.
+Cada modelo foi inicializado do zero. O vanilla fornece a referência experimental, o plano e a ordem das janelas para as variantes; seus pesos treinados não são transferidos para inicializá-las.
 
-O orçamento é calculado por lote × contexto × passos consumidos. O scheduler avança por lote, inclusive quando o GradScaler ignora um update. Cada configuração roda com uma única semente; não foram estimados intervalos de confiança ou significância estatística.
+Os melhores checkpoints são selecionados pela loss de validação da previsão principal. Os passos e tokens contabilizam lotes consumidos, inclusive quando o GradScaler ignora uma atualização. Esses eventos estão registrados nos resumos e discutidos nos READMEs de cada fase.
 
-O número de parâmetros ativos é uma convenção de comparação que inclui as matrizes compartilhadas e os especialistas/cabeças utilizados. Não equivale a FLOPs iguais nem a igual velocidade de execução.
+No vocabulário de referência, o orçamento corresponde a uma época planejada com janelas de contexto sem sobreposição e lotes completos. Com tokenizadores diferentes, o mesmo orçamento não corresponde à mesma passagem pelo texto: o BPE 8k consumiu **90,77%** das janelas disponíveis; o BPE 32k consumiu **106,36%**, com **6.426 janelas repetidas** para completar os tokens planejados.
 
-## Como executar
+## Ambiente e otimizações
 
-### Antes de começar
-
-1. Disponibilize os dados nos caminhos da seção de organização.
-2. Abra o notebook da fase no ambiente WSL com CUDA/FlashAttention.
-3. Preserve o nome esperado do notebook: alguns arquivos usam o próprio código para calcular uma assinatura de execução.
-4. Execute as células em ordem: **Funções → Classes → Implementação**.
-5. Para uma execução independente, use uma cópia isolada do projeto ou das pastas de saída, com os mesmos dados e protocolo. Não sobrescreva os resultados de referência.
-
-Os diretórios com checkpoints existentes são tratados como retomada, não como um novo treino. As configurações, dados e assinaturas precisam coincidir para continuar de onde parou.
-
-### Fase 1 — vanilla e otimizações
-
-Abra `fase-1/gpt_vanilla_fase1.ipynb`.
-
-Para conferir os dados e consultar uma execução concluída, mantenha:
-
-```python
-MODO_DEMONSTRACAO = False
-EXECUTAR_TREINO = False
-EXECUTAR_BENCHMARK = False
-```
-
-Para uma reprodução em saída isolada, habilite `EXECUTAR_BENCHMARK=True` para as rodadas curtas antes/depois das otimizações. Confira o resultado e depois habilite `EXECUTAR_TREINO=True` para o orçamento oficial. O benchmark é separado do resultado de throughput do treino completo; não some seus passos ao orçamento oficial.
-
-Preserve `gpt_corpus.pt`, `gpt_corpus_melhor.pt`, `resumo.json`, CSVs, resultados do benchmark e amostras. Execute a fase 1 antes das demais se os arquivos de referência ainda não estiverem disponíveis.
-
-### Fase 2 — MoE
-
-Abra o notebook da fase 2, execute as definições e as verificações de forward/backward, parâmetros, loteamento e pipeline otimizado. A fase contém duas execuções:
-
-| Identificador | Especialistas | Top-k | Dimensão interna | Objetivo de comparação |
-|---|---:|---:|---:|---|
-| `treino_2_ativos` | 8 | 2 | 510 | Aproximar os parâmetros ativos do vanilla |
-| `treino_3_totais` | 8 | 2 | 127 | Aproximar os parâmetros totais do vanilla |
-
-Execute a seção correspondente a cada experimento, mantendo suas pastas separadas. A loss de treino é `loss_linguagem + 0.01 * loss_balanceamento`, com redução auxiliar pela média dos quatro blocos. A loss reportada de validação é somente de linguagem.
-
-Depois dos dois treinos, execute as células de comparação e análise em `analise_moe`: utilização ao longo do tempo, amostra fixa de roteamento, categorias de tokens, centros, áreas e gerações. A amostra contém 352 janelas, 90.112 tokens de entrada e 282 documentos. Reutilize o mesmo manifesto para ambos os modelos.
-
-A contagem de ativos do treino 2 difere do vanilla em +0,008831%; a contagem total do treino 3 difere em −0,009252%. Os desvios decorrem de dimensões inteiras, biases e roteador. Não descreva essas igualdades aproximadas como FLOPs ou custo temporal idênticos.
-
-### Fase 3 — RMSNorm + SwiGLU
-
-Abra `fase-3/gpt_rmsnorm_swiglu_fase3.ipynb`.
-
-Para verificar uma configuração nova antes de treinar:
-
-```python
-EXECUTAR_TREINO = False
-EXECUTAR_BENCHMARK = False
-EXECUTAR_VERIFICACOES_GPU = True
-```
-
-Após os testes, utilize `EXECUTAR_TREINO=True` e `EXECUTAR_VERIFICACOES_GPU=False`. Salve, reinicie o kernel e execute em ordem. Para apenas consultar a execução já concluída, mantenha os três controles desativados.
-
-A variante substitui LayerNorm por RMSNorm e o MLP GELU por SwiGLU de dimensão interna 683. São 11.414.104 parâmetros, apenas 88 acima do vanilla. A modificação é avaliada como conjunto permitido pelo enunciado; não se atribui o efeito individualmente a RMSNorm ou SwiGLU. Não utiliza RoPE, portanto extrapolação de contexto 512/1024 não se aplica.
-
-### Fase 4 — opcionais
-
-O notebook de trabalho é `fase-4-opcionais/gpt_opcionais_fase4.ipynb`. Selecione uma opção por execução:
-
-```python
-EXPERIMENTO = 'vocab_32k'  # 'mla', 'mtp', 'vocab_8k', 'vocab_32k'
-EXECUTAR_TREINO = False
-EXECUTAR_VERIFICACOES_GPU = True
-GERAR_DIAGNOSTICOS_FINAIS = True
-PASSOS_NESTA_SESSAO = None
-ADMITIR_REPETICAO_VOCAB = True
-PASTA_VANILLA_MANUAL = None
-```
-
-Se o vanilla estiver fora dos locais detectados automaticamente, informe `PASTA_VANILLA_MANUAL`. Execute os testes; em seguida, para treinar uma configuração ainda não concluída ou retomar seu checkpoint compatível:
-
-```python
-EXECUTAR_TREINO = True
-EXECUTAR_VERIFICACOES_GPU = False
-```
-
-Salve, reinicie o kernel e execute todas as células. Para uma pausa controlada, um inteiro em `PASSOS_NESTA_SESSAO` limita os novos passos da sessão e salva o estado. Esses passos fazem parte do orçamento; não são um ensaio descartável.
-
-| Opção | Alteração |
+| Componente | Ambiente registrado na série |
 |---|---|
-| `mla` | Compressão KV conjunta de dimensão 64, com cache latente na inferência |
-| `mtp` | Duas cabeças lineares auxiliares para prever t+2/t+3 |
-| `vocab_8k` | Tronco denso e BPE novo de 8k |
-| `vocab_32k` | Tronco denso e BPE novo de 32k |
+| Sistema | Ubuntu 24.04 via WSL2 no Windows |
+| Python | 3.12.3 |
+| PyTorch | 2.14.1+cu130 |
+| CUDA do PyTorch | 13.0 |
+| GPU | NVIDIA GeForce RTX 5060, 8 GB |
+| Kernel Jupyter | LLM - WSL CUDA |
 
-MLA/MTP foram concluídos antes da correção de memória. Os vocabulários foram concluídos com preparação por documento e limites de paralelismo. A assinatura de código é diferente entre essas versões; preserve o notebook correspondente a cada execução para consultar ou retomar seus checkpoints. Os notebooks em `fase-4-consolidada/evidencias` são registros executados, não um local de trabalho para novos treinos.
+O pipeline utiliza **FP16 com GradScaler**, **FlashAttention via SDPA**, **AdamW fused** e **`torch.compile`**. Na fase 1, o profiler observou operadores FlashAttention no forward e no backward, incluindo a etapa compilada do benchmark. As variantes incluem verificações de componentes e do pipeline antes do treino.
 
-A preparação corrigida preserva as fronteiras do token especial e a ordem dos documentos. Ela evita manter uma codificação gigante do corpus inteiro em memória. O cache é reutilizado nas execuções seguintes, após conferência das assinaturas.
+As versões acima descrevem o ambiente da execução registrada. A instalação detalhada está no [README da fase 1](fase-1/README.md); a fase 2 também utiliza `pyarrow` para os metadados. As dependências auxiliares não estão integralmente fixadas em um ambiente reproduzível neste pacote.
 
-### Consulta depois de um treino concluído
+### Benchmark das quatro otimizações
 
-Desative `EXECUTAR_TREINO` e os testes sintéticos quando não forem necessários. Executar novamente o notebook pode refazer análises, mas não deve acrescentar outra época ao orçamento já completo. Não altere as funções/classes para contornar uma incompatibilidade de assinatura.
+O benchmark cumulativo do vanilla mediu 200 passos por etapa, com aquecimento configurado de 10 passos e três repetições em ordem alternada. A sondagem com profiler ficou fora da região medida. Foi utilizado o mesmo lote residente na GPU; tokenização e leitura de arquivos ficaram fora da medição.
 
-A execução atual é organizada por notebooks. Uma interface CLI única por experimento e um `evaluate.py` geral não são declarados como disponíveis neste README; precisam ser incluídos e testados antes de documentar comandos desse tipo.
-
-## Checkpoint e retomada
-
-Os checkpoints de treino preservam modelo, otimizador, scheduler, GradScaler, RNGs e posição/ordem dos lotes, conforme o formato de cada fase. As assinaturas dos dados e da configuração protegem contra retomadas incompatíveis.
-
-Para retomar, selecione o mesmo experimento e diretório de resultados, mantenha configuração e dados, reinicie o kernel e execute o notebook com treino habilitado. Não use asserts de posição absoluta de testes pequenos, como «o passo deve ser 20», depois de já ter avançado além desse ponto; confira a consistência entre próximo passo, tokens e scheduler.
-
-Os arquivos terminados em `_melhor.pt` correspondem aos checkpoints selecionados por validação. O teste reservado não deve selecionar outro checkpoint nem orientar ajustes.
-
-## Resultados de validação
-
-Todos os modelos abaixo consumiram 27.492.352 tokens principais. Parâmetros ativos MTP são apresentados como treino/inferência; nos demais, usa-se a convenção da fase.
-
-| Modelo | Parâmetros totais | Ativos por token | Loss | PPL | BPB ↓ | Tokens/s | Pico GPU MiB | Parede do ciclo s |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Vanilla 16k | 11.414.016 | 11.414.016 | 4,5836 | 97,87 | 1,3213 | 137.800 | 717,3 | 331,26 |
-| MoE: ativos aproximados | 17.700.288 | 11.415.024 | 4,4854 | 88,71 | 1,2930 | 63.402 | 767,9 | 648,87 |
-| MoE: totais aproximados | 11.412.960 | 9.843.192 | 4,6850 | 108,31 | 1,3505 | 55.451 | 657,9 | 683,52 |
-| RMSNorm + SwiGLU | 11.414.104 | 11.414.104 | 4,5722 | 96,76 | 1,3180 | 147.922 | 667,6 | 273,64 |
-| MLA conjunta | 11.086.336 | 11.086.336 | 4,6337 | 102,89 | 1,3357 | 175.824 | 599,8 | 296,65 |
-| MTP linear | 19.606.016 | 19.606.016 / 11.414.016 | 4,7249 | 112,72 | 1,3620 | 94.876 | 1.459,3 | 564,91 |
-| Vocabulário 8k | 7.318.016 | 7.318.016 | 4,3165 | 74,93 | 1,3700 | 173.693 | 395,1 | 215,54 |
-| Vocabulário 32k | 19.606.016 | 19.606.016 | 4,7575 | 116,46 | 1,2905 | 124.776 | 1.017,1 | 374,77 |
-
-Loss por token e perplexidade são diretamente comparáveis apenas com o mesmo tokenizador. Entre 8k, 16k e 32k, compare **BPB**. Throughput em tokens/s também não corresponde a bytes/s iguais entre tokenizadores.
-
-Tempo de parede é o contador do ciclo registrado por cada treino, que pode incluir validação, checkpoints e efeitos de sessão/compilação. Não é a duração integral desde o treinamento do tokenizador até as análises. Consulte o código e os logs para o escopo de cada contador. O pico GPU é memória alocada reportada pelo PyTorch, não RAM do sistema nem o tamanho isolado do cache KV.
-
-### Benchmark do pipeline vanilla
-
-Medianas registradas em três rodadas de 200 passos por configuração. Esta tabela é um benchmark curto separado da tabela dos treinos completos.
-
-| Configuração acumulativa | Tokens/s | Pico GPU MiB |
+| Configuração cumulativa | Tokens/s medianos | Pico alocado MiB |
 |---|---:|---:|
-| FP32, atenção manual | 54.722 | 990,6 |
-| + FP16/GradScaler | 51.787 | 811,3 |
-| + FlashAttention | 60.234 | 755,4 |
-| + AdamW fused | 80.336 | 755,4 |
-| + torch.compile | 133.900 | 710,3 |
+| FP32, atenção manual | 64.543 | 864,63 |
+| + FP16 com GradScaler | 54.776 | 748,88 |
+| + FlashAttention via SDPA | 62.269 | 692,82 |
+| + AdamW fused | 83.949 | 692,85 |
+| + torch.compile | 149.973 | 647,85 |
 
-O pipeline completo obteve cerca de 2,45 vezes o throughput e reduziu o pico em 28,3% em relação à configuração inicial. A precisão mista isolada não acelerou esse benchmark; os ganhos não devem ser presumidos para todas as etapas.
+O resultado completo foi **2,32×** o throughput inicial, com redução de **25,1%** no pico alocado. FP16 isoladamente reduziu a memória, mas foi mais lento neste benchmark. As 15 medições terminaram com `status=ok`; as nove medições com SDPA registraram FlashAttention.
 
-### Vocabulários: exposição diferente com tokens fixos
+Os registros estão em [`benchmark.csv`](fase-1/benchmark_fase1_wsl_flash/benchmark.csv) e [`ambiente_benchmark.json`](fase-1/benchmark_fase1_wsl_flash/ambiente_benchmark.json). A ablação foi realizada na fase 1; os números de eficiência das variantes vêm dos treinos completos.
 
-| Vocabulário | Tokens disponíveis no treino | Janelas consumidas | Janelas repetidas | Passagens equivalentes pelas janelas |
-|---|---:|---:|---:|---:|
-| 8k | 30.287.431 | 107.392 | 0 | 0,907717 |
-| 16k | 27.492.935 | 107.392 | 0 | 0,999981 |
-| 32k | 25.847.382 | 107.392 | 6.426 | 1,063645 |
+## Resultados de qualidade
 
-O 8k usa um prefixo de uma permutação das janelas; o 32k continua com outra permutação para completar o orçamento. Não descrever os três como exatamente uma época. O número de parâmetros e a quantidade de texto por contexto também mudam. O menor BPB observado foi o do 32k, mas não se isolou o tamanho do vocabulário de todos esses fatores.
+Métricas dos melhores checkpoints na validação. **Menor BPB é melhor.**
 
-## Análise dos especialistas
+| Modelo | Parâmetros totais | Ativos por token na inferência principal | Loss/token | PPL | BPB |
+|---|---:|---:|---:|---:|---:|
+| Vanilla 16k | 11.414.016 | 11.414.016 | 4,583627 | 97,8687 | 1,321309 |
+| MoE-A — ativos aproximados | 17.700.288 | 11.415.024 | 4,483899 | 88,5794 | 1,292560 |
+| MoE-T — totais aproximados | 11.412.960 | 9.843.192 | 4,685620 | 108,3775 | 1,350710 |
+| RMSNorm + SwiGLU | 11.414.104 | 11.414.104 | 4,572158 | 96,7527 | 1,318003 |
+| MLA | 11.086.336 | 11.086.336 | 4,633679 | 102,8919 | 1,335737 |
+| MTP | 19.606.016 | 11.414.016 | 4,724912 | 112,7206 | 1,362036 |
+| BPE 8k | 7.318.016 | 7.318.016 | 4,316520 | 74,9274 | 1,369982 |
+| BPE 32k | 19.606.016 | 19.606.016 | 4,757537 | 116,4587 | 1,290524 |
 
-O MoE usa oito especialistas por bloco e roteamento top-2. O referencial uniforme é 12,5% dos encaminhamentos por especialista, equivalente a receber 25% dos tokens no top-2.
+Loss por token e perplexidade são comparáveis somente entre modelos com o mesmo tokenizador. Para comparar 8k, 16k e 32k, utilize **BPB**, calculado sobre o mesmo texto de validação, com **7.899.671 bytes UTF-8**. A menor perplexidade do BPE 8k não representa, por si só, melhor qualidade que os demais vocabulários.
 
-As curvas mostram oscilações iniciais e estabilização com cargas diferentes entre especialistas. Não foi observado abandono persistente evidente depois do início, mas contagens acumuladas não descartam concentrações temporárias. As preferências por categorias textuais foram mais fortes que as associações por centro ou área.
+A contagem de ativos dos MoEs inclui parâmetros compartilhados, roteadores e especialistas selecionados. No MTP, as cabeças auxiliares são usadas no treino e não participam da inferência principal. Esses valores não igualam FLOPs ou latência entre arquiteturas.
 
-Foram analisadas palavras funcionais, números, pontuação e citações. As categorias são heurísticas sobre tokens BPE e podem se sobrepor. A análise por centro utiliza `sigla_centro`; a análise por grandes áreas utiliza regras explícitas sobre cursos, mantendo o centro identificado. Esse agrupamento é operacional, não uma taxonomia oficial da UFCG. A amostra por área é desigual, especialmente em Direito.
+Entre os quatro treinos obrigatórios, o MoE-A obteve o menor BPB. Entre todas as configurações, o BPE 32k obteve o menor valor observado. As diferenças de capacidade, supervisão e exposição impedem interpretar essa tabela como uma comparação de arquiteturas com custo idêntico.
 
-Resultados detalhados, regras e limitações estão no README da fase 2 e em `analise_moe/`.
+### Curvas e comparações
 
-## Extensões: interpretação
+Na fase 2, a comparação usa o mesmo tokenizador, partição de validação e orçamento para o vanilla e os dois MoEs.
 
-- **MLA:** adaptação didática de compressão KV conjunta, mantendo posições aprendidas. Não reproduz toda a arquitetura DeepSeek-V2. O decode observado foi 291,14 tokens/s no vanilla e 255,29 na MLA. A economia calculada de payload de cache é 87,5%, mas deve ser distinguida da medição dos tensores, da latência e da memória GPU total. Preserve `cache_bytes.csv` e `cache_latencia.csv` para comprovar os diagnósticos medidos; eles não vieram nos anexos usados para montar a consolidação.
-- **MTP:** cabeças lineares auxiliares, não blocos Transformer próprios por horizonte. O objetivo é a média das três cross-entropies; a avaliação usa t+1. Cada horizonte auxiliar adicionou 27.492.352 rótulos válidos. O custo de supervisão e computação não é igual ao do vanilla. Não houve melhoria de validação nesta configuração.
-- **Vocabulários:** o menor BPB observado foi 1,2905 com 32k, cerca de 2,33% abaixo do 16k. Há mais parâmetros e exposição distinta ao texto. Uma semente não demonstra superioridade geral.
+![Curvas de treino e validação do vanilla e dos dois MoEs](fase-2/analise_moe/curvas_comparativas.png)
+
+**Leitura:** o eixo horizontal mede tokens processados. A loss de treino é a média acumulada de linguagem, sem a parcela auxiliar do balanceamento MoE.
+
+Na fase 3, a alteração conjunta RMSNorm + SwiGLU foi comparada ao mesmo vanilla, com total de parâmetros próximo.
+
+![Curvas do vanilla e da variante RMSNorm mais SwiGLU](fase-3/resultados_treino_4_rmsnorm_swiglu/curvas_comparativas.png)
+
+**Leitura:** a diferença final de BPB foi pequena, aproximadamente 0,25%, e não foi avaliada em múltiplas sementes.
+
+Para os opcionais, a figura abaixo usa BPB para permitir a comparação entre tokenizadores.
+
+![BPB dos opcionais e do vanilla](fase-4-opcionais/figuras/comparacao_bpb.png)
+
+**Leitura:** o menor BPB do BPE 32k foi acompanhado de mais parâmetros e exposição distinta ao treino. Consulte o protocolo e as limitações antes de atribuir a diferença apenas ao vocabulário.
+
+## Resultados de eficiência
+
+| Modelo | Tokens/s de treino | Pico GPU alocado MiB | Tempo do ciclo s |
+|---|---:|---:|---:|
+| Vanilla 16k | 158.296 | 605,25 | 311,93 |
+| MoE-A | 58.430 | 705,75 | 753,90 |
+| MoE-T | 58.265 | 594,42 | 632,54 |
+| RMSNorm + SwiGLU | 155.263 | 604,27 | 364,05 |
+| MLA | 151.933 | 599,83 | 338,27 |
+| MTP | 92.705 | 1.154,79 | 506,59 |
+| BPE 8k | 201.695 | 394,77 | 221,26 |
+| BPE 32k | 123.014 | 1.016,27 | 421,74 |
+
+Throughput é o número de tokens principais dividido pelo tempo de treino registrado. Tokens/s não equivale a bytes/s iguais entre vocabulários. O tempo do ciclo inclui validação, persistência e efeitos da sessão, mas exclui a preparação completa dos dados e as análises posteriores; o custo da última gravação não fica integralmente coberto pelo contador.
+
+O pico é memória GPU **alocada** pelo PyTorch, não memória reservada, RAM do sistema ou tamanho do checkpoint. Compilação, instrumentação, aquecimento e retomadas limitam comparações temporais. Os MoEs registram roteamento durante o treino; MTP acrescenta supervisão e cabeças auxiliares.
+
+Não compare diretamente esses números com as etapas do benchmark curto como se tivessem o mesmo escopo.
+
+## Análises específicas
+
+### MoE: utilização e roteamento
+
+Os dois modelos usam oito especialistas por bloco e roteamento top-2. O MoE-A aproxima ativos por token; o MoE-T aproxima parâmetros totais. O objetivo inclui loss de linguagem e balanceamento com peso 0,01; as métricas de validação excluem a parcela auxiliar.
+
+A análise comum usa **352 janelas**, **90.112 tokens de entrada**, **11 centros** e **282 documentos distintos**. As associações foram mais fortes por categorias textuais do que por centro ou grande área. As categorias são heurísticas e os agrupamentos de áreas são operacionais; não demonstram especialização temática ampla. Gráficos de utilização, categorias, centros, áreas e suporte estão no [README da fase 2](fase-2/README.md).
+
+### RMSNorm + SwiGLU: alteração conjunta
+
+Foram substituídas as normalizações e os FFNs do vanilla. A dimensão interna 683 aproxima o total de parâmetros: **11.414.104**, contra **11.414.016** do vanilla. A pequena melhora de validação não pode ser atribuída individualmente a RMSNorm ou SwiGLU, pois não houve ablação separada. Detalhes no [README da fase 3](fase-3/README.md).
+
+### MLA: cache persistente e decode
+
+A adaptação comprime K/V em dimensão latente 64 e mantém posições aprendidas. Não reproduz toda a arquitetura DeepSeek-V2.
+
+Com quatro blocos, lote 1, FP16 e cache de 256 tokens, o tamanho persistente passou de **1.048.576 bytes para 131.072 bytes**, redução de **87,5%**. Isso não equivale a reduzir toda a VRAM nessa proporção.
+
+O decode mediano foi **303,12 tokens/s** no vanilla e **285,16 tokens/s** na MLA. Foram usados prefill de 32 tokens e 64 passos incrementais sobre tokens fixos, uma rodada de aquecimento e três repetições medidas.
+
+![Cache persistente e decode da MLA](fase-4-opcionais/figuras/cache_mla.png)
+
+**Leitura:** a economia de cache não produziu aceleração nesta medição; as hastes representam mínimo e máximo observados, não intervalos de confiança. O teste não mede geração livre ponta a ponta.
+
+### MTP e vocabulários
+
+O MTP acrescenta duas cabeças lineares para t+2 e t+3 e treina pela média das losses de t+1, t+2 e t+3. Cada horizonte auxiliar recebeu 27.492.352 rótulos válidos. Avaliação e geração usam somente t+1; o orçamento principal igual não implica supervisão igual.
+
+Os BPEs alteram embeddings e cabeça de saída, além da relação entre tokens e texto. O 8k apresentou menor custo e pior BPB; o 32k apresentou melhor BPB, mais parâmetros e repetição parcial de janelas para completar o orçamento. Os detalhes e as curvas individuais estão no [README da fase 4](fase-4-opcionais/README.md).
 
 ## Amostras de geração
 
-Os três prompts fixos da disciplina são:
+As comparações utilizam os prompts fixos:
 
 - `Nos últimos anos,`
 - `Este trabalho tem como objetivo`
 - `No contexto brasileiro,`
 
-Foram produzidas continuações gulosas e por amostragem. Preserve as saídas completas e o protocolo de cada fase. As gerações ainda apresentam repetição, mistura de assuntos e inconsistências; a melhora de uma métrica não demonstra factualidade, validade de referências bibliográficas ou capacidade de seguir instruções.
+Os arquivos oficiais estão nas pastas de resultados e análises de cada fase. As fases 2 e 3 incluem comparações com o vanilla; a fase 4 registra seis continuações por experimento, combinando três prompts e dois modos.
 
-## Avaliação no teste reservado
+Os protocolos detalhados estão nos READMEs das fases e nos JSONs. As comparações documentadas das fases 2 a 4 usam 60 novos tokens, geração gulosa e amostragem com temperatura 0,9, top-k 20 e top-p 0,9.
 
-O conjunto de teste ainda não foi disponibilizado. Quando ele for liberado:
+As saídas reproduzem padrões acadêmicos, com repetição e problemas de continuidade. As métricas não demonstram factualidade, validade de referências ou capacidade de seguir instruções.
 
-1. Utilize os checkpoints já registrados e escolhidos por validação, preservando seus hashes.
-2. Carregue o tokenizador correspondente: referência 16k nas arquiteturas e BPE específico em 8k/32k.
-3. Calcule NLL e BPB no mesmo texto de teste e registre o número de bytes UTF-8.
-4. Salve logs, configuração, hash do teste e hash do checkpoint avaliado.
-5. Acrescente a coluna BPB de teste às tabelas, sem retreinar, ajustar hiperparâmetros ou selecionar checkpoints pelo teste.
+## Avaliação pelo terminal
 
-O script geral `evaluate.py` ainda precisa ser disponibilizado e validado; não há um comando de teste fictício neste README. Não use outra divisão como substituta silenciosa do teste do professor.
+O avaliador carrega os pesos existentes, reconstrói a arquitetura e calcula **loss, perplexidade e BPB**, sem treinar e sem executar células dos notebooks. Funciona independentemente dos arquivos `.ipynb`; mantenha `evaluate.py` e `llm_eval/` juntos na raiz do projeto.
 
-A definição utilizada é `BPB = NLL_em_nats / (ln(2) × bytes_UTF8_do_texto)`. Preserve o protocolo de contexto e cobertura de alvos; uma avaliação com contexto diferente não é diretamente a mesma medição.
+### Preparação
 
-## Logs, integridade e versionamento
-
-Os números devem ser sustentados pelos artefatos originais, não somente por uma tabela digitada neste README. Preserve e versione, conforme cada fase:
-
-- `resumo.json`, configurações e assinaturas de execução;
-- CSVs de treino, validação, desempenho e benchmark;
-- CSVs e manifestos da análise MoE e dos diagnósticos de cache;
-- amostras geradas e gráficos;
-- hashes dos checkpoints, dados, tokenizadores e notebooks.
-
-As nomenclaturas variam entre fases: por exemplo, `performance.csv`, `validacao.csv` e arquivos específicos do benchmark/análise. Confirme os nomes reais antes de organizar o repositório. Os resumos da fase 4 incluem `sha256_checkpoints`, `especificacao` e `validacao_melhor`; as fases anteriores possuem seus próprios formatos.
-
-Versione também os tokenizadores usados. Dados, caches e pesos podem exigir armazenamento externo ou Git LFS, conforme o tamanho e as regras da entrega. Se ficarem fora do Git, documente sua localização, como obtê-los e os hashes esperados. Um caminho local do autor não é um link de reprodução acessível ao avaliador.
-
-Os notebooks e arquivos em `fase-4-consolidada` foram extraídos das execuções enviadas. O manifesto dessa pasta verifica a integridade do pacote; não comprova que os checkpoints binários foram enviados nem que os logs já foram commitados no repositório.
-
-## Problemas conhecidos
-
-### Kernel encerra durante a preparação dos vocabulários
-
-Foi confirmado esgotamento de RAM/swap no WSL na tokenização integral do corpus. Use a versão corrigida que imprime:
-
-```text
-Tokenizando por documentos, com memoria limitada: train.txt
-```
-
-Ela preserva os separadores especiais e reduz o consumo da preparação. Aumentar swap pode evitar encerramentos, mas pode tornar o processamento muito lento. Para diagnosticar no terminal WSL:
+Use o ambiente PyTorch/CUDA da fase 1 e instale a dependência auxiliar:
 
 ```bash
-free -h
-vmstat 2 5
-sudo dmesg -T | tail -n 80
+python -m pip install -r requirements-evaluate.txt
+python evaluate.py --help
 ```
 
-A linha `Out of memory: Killed process ... (python)` confirma encerramento por falta de RAM. O aviso do ipykernel sobre TCP sem criptografia, isoladamente, não explica a queda.
+O PyTorch é instalado separadamente para preservar a compilação CUDA adequada ao ambiente. O avaliador também funciona em CPU com FP32, com possível diferença numérica em relação à referência CUDA/FP16. Ele não utiliza `torch.compile` nem depende de AdamW para avaliar.
 
-### VS Code perde o kernel
+Restaure os checkpoints, seus `resumo.json`, `data/val.txt` e os tokenizadores. Não é necessário carregar `train.txt`, Parquets ou caches de treino para calcular as métricas. Nos opcionais, o tokenizador embutido no checkpoint é utilizado se o arquivo externo não existir; sua assinatura também é conferida.
 
-Salve o notebook, recarregue a janela e selecione novamente o interpretador `/home/lucas/ambientes/llm/bin/python` e o kernel correspondente. Não troque para o Python Windows para executar os treinos reportados no WSL.
+### Conferir os oito modelos na validação
 
-### Incompatibilidade de checkpoint
+No ambiente CUDA da série, execute:
 
-Confira experimento, dados, tokenizador, configuração e versão do código. Não remova as validações de assinatura. Utilize a cópia de código da execução ou crie uma repetição independente em saída separada.
+```bash
+python evaluate.py --all --split val --device cuda --check-reference
+```
 
-## Checklist de entrega
+Os oito melhores checkpoints são avaliados **sequencialmente**, com liberação do modelo entre avaliações. O script não inicia treino. São verificadas as assinaturas dos checkpoints, tokenizadores e do texto completo de validação. `--check-reference` compara o BPB recalculado com `validacao_melhor` do resumo, usando tolerância absoluta padrão de **0,0001 BPB**. Diferenças fora da tolerância são registradas e fazem o comando retornar erro; não alteram nem substituem o resultado congelado.
 
-- [ ] Conferir que todos os CSVs originais e resumos estão versionados no repositório.
-- [ ] Preservar configurações, tokenizadores, checkpoints e hashes, com acesso documentado para o avaliador.
-- [ ] Incluir os dois CSVs brutos de cache MLA na consolidação.
-- [ ] Conferir dependências e registrar o ambiente efetivamente utilizado.
-- [ ] Disponibilizar e testar uma execução por comando para cada experimento, conforme a exigência de reprodutibilidade.
-- [ ] Disponibilizar e validar o avaliador para o teste reservado.
-- [ ] Finalizar artigo SBC, com até oito páginas, e apresentação/oral.
-- [ ] Preencher BPB no teste quando o professor disponibilizar os dados.
+A conferência completa deste comando no corpus oficial e na GPU do projeto ainda deve ser executada no ambiente da série. Os testes locais do avaliador são descritos em [VALIDACAO_AVALIADOR.md](VALIDACAO_AVALIADOR.md).
 
-Os itens acima não são declarados concluídos apenas porque os treinos terminaram. Este README organiza as execuções e explicita as pendências restantes.
+### Avaliar apenas um modelo
 
-## Limitações
+```bash
+python evaluate.py --model vanilla --split val --device cuda
+python evaluate.py --model moe-ativos --split val --device cuda
+python evaluate.py --model vocab-32k --split val --device cuda
+```
 
-As conclusões se limitam a uma escala reduzida, uma semente por configuração e um corpus acadêmico específico. Comparações temporais podem ser afetadas por compilação, aquecimento, instrumentação e retomadas. Os estudos opcionais variam capacidade e/ou supervisão; custos iguais de tokens não significam FLOPs, bytes ou tempo iguais. A modificação RMSNorm + SwiGLU foi conjunta. As versões de MLA e MTP são simplificações explicitadas. Não foram avaliadas generalização no teste reservado nem confiabilidade factual.
+| Valor de `--model` | Experimento |
+|---|---|
+| `vanilla` | GPT vanilla 16k |
+| `moe-ativos` | MoE-A, ativos aproximados |
+| `moe-totais` | MoE-T, totais aproximados |
+| `rmsnorm-swiglu` | RMSNorm + SwiGLU |
+| `mla` | Compressão latente K/V |
+| `mtp` | Previsão principal do modelo com cabeças auxiliares |
+| `vocab-8k` | GPT com BPE 8k |
+| `vocab-32k` | GPT com BPE 32k |
+
+Esses nomes apontam para os melhores checkpoints nos caminhos da tabela de organização. Para avaliar outro arquivo diretamente:
+
+```bash
+python evaluate.py --checkpoint fase-1/resultados_fase1_wsl_flash/gpt_corpus_melhor.pt --split val
+```
+
+O caminho relativo de `--checkpoint` é resolvido a partir de `--root`. A raiz padrão é a pasta de `evaluate.py`. Use `--root /caminho/do/projeto` para trabalhar com outra localização.
+
+### Saídas e conferência
+
+Cada execução cria uma pasta nova em `avaliacoes/val_DATA_UTC/` ou `avaliacoes/test_DATA_UTC/`, contendo:
+
+- `resultados.json`: métricas, configuração, caminhos, hashes, versões, precisão, backend e eventuais erros;
+- `resultados.csv`: tabela resumida para comparação e inclusão no relatório.
+
+O script registra `tokens_avaliados`, NLL em nats, bytes UTF-8, loss, perplexidade e BPB. Quando aplicável, também registra a referência de validação, o delta de BPB e o resultado da conferência. As saídas não sobrescrevem os resumos, pesos ou logs das fases.
+
+Para escolher a pasta:
+
+```bash
+python evaluate.py --model vanilla --split val --output-dir avaliacoes/conferencia_vanilla
+```
+
+A pasta precisa estar vazia ou ainda não existir. Em `--all`, um modelo ausente ou incompatível é registrado como erro, os demais são tentados e o processo termina com código 1. Código 0 indica avaliação concluída sem erros e, quando solicitada, conferência de referência aprovada.
+
+### Precisão, backend e memória
+
+O padrão automático usa CUDA/FP16/FlashAttention quando há CUDA; em CPU, utiliza FP32 e backend matemático. O backend Flash é exigido quando selecionado: não há fallback silencioso. Falhas de compatibilidade ficam no relatório.
+
+```bash
+python evaluate.py --model vanilla --device cpu --precision fp32 --backend math
+python evaluate.py --model vanilla --device cuda --precision fp32 --backend math
+python evaluate.py --model vanilla --device cuda --batch-size 4
+```
+
+O lote padrão vem do checkpoint, normalmente 8. Reduzi-lo pode ajudar em caso de falta de memória e pode introduzir pequenas diferenças numéricas. Não altere tolerâncias apenas para ocultar divergências; confira dados, tokenizador, precisão e backend.
+
+A tokenização automática divide o texto somente nas fronteiras especiais reconhecidas pelo BPE da série, preservando separadores e quebras de linha. Para um tokenizador sem essas condições, usa a leitura integral. `--tokenization full` força a leitura integral; `--tokenization documents` exige as condições seguras e limita a memória intermediária por documento.
+
+### Regras das métricas
+
+A avaliação usa janelas sem sobreposição, contexto do checkpoint e padding com alvo `-100` na cauda. Todos os alvos após o primeiro token são cobertos exatamente uma vez. A NLL é agregada por número de alvos válidos, respeitando a redução utilizada por cada formato dos notebooks.
+
+No MoE, o balanceamento não entra na loss reportada. No MTP, avalia-se somente t+1. O BPB usa a NLL total dividida por `bytes_utf8 * ln(2)`. Entre tokenizadores diferentes, compare BPB, não perplexidade.
+
+Os pesos são carregados com `weights_only=True`, após a conferência do SHA-256 com o resumo adjacente. `--summary` permite indicar outro resumo e `--expected-sha256` informa um hash esperado quando não houver entrada no resumo. A ausência de um hash esperado impede o carregamento. `--tokenizer` permite apontar outro arquivo, mantendo a exigência da assinatura compatível.
+
+### Teste reservado
+
+Depois da liberação do conjunto de teste, restaure `data/test.txt` e execute:
+
+```bash
+python evaluate.py --all --split test --device cuda
+```
+
+Também é possível apontar o arquivo liberado com `--data /caminho/test.txt`. O script registra seu hash e usa os checkpoints congelados. Não verifica esse texto contra o hash de validação e não utiliza o teste para selecionar ou treinar modelos. `--check-reference` é exclusivo da validação.
+
+### Testes do avaliador
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+Os testes utilizam modelos pequenos e dados temporários; não requerem pesos oficiais nem GPU. A avaliação completa dos checkpoints congelados é uma verificação separada, feita pelo comando de conferência da validação.
+
+## Como consultar, executar e retomar
+
+### Consultar os resultados existentes
+
+1. Consulte as tabelas, gráficos, CSVs e resumos do repositório; isso não exige carregar os pesos.
+2. Para avaliação ou geração, restaure os dados, tokenizadores e checkpoints nos caminhos indicados.
+3. Confira os hashes e use o ambiente registrado.
+4. Abra o notebook da fase e siga sua seção **Como consultar, executar e retomar**, mantendo os controles de treino desativados quando disponíveis.
+
+As interfaces dos notebooks diferem: não há um único conjunto de flags válido para todas as fases. Na fase 2, as rotinas retomam checkpoints compatíveis e não acrescentam passos quando o orçamento está completo. Na fase 1, a verificação FlashAttention também executa ao consultar o notebook e requer CUDA. Reexecutar avaliações, gerações ou análises pode atualizar arquivos derivados, mesmo sem novo treino; preserve os registros congelados.
+
+### Nova execução independente
+
+Prepare a fase 1 primeiro, pois ela estabelece a referência. Depois, as variantes são comparadas ao mesmo vanilla. As fases 2, 3 e os quatro opcionais não devem ser encadeados como fine-tuning dos modelos anteriores.
+
+Use outra pasta de saída ou uma cópia isolada para uma repetição independente. Preserve dados, tokenizador e orçamento, execute as verificações e rode as células em ordem. Nos quatro opcionais, use kernel próprio e execute um notebook por vez na GPU. Os arquivos separados não iniciam automaticamente uma fila.
+
+Os resultados desta série já estão completos e não exigem novo treino. Não acrescente épocas para compensar resultados.
+
+### Retomada
+
+Mantenha o mesmo código, dados, configuração e saída de uma execução interrompida. Os checkpoints preservam modelo, otimizador, scheduler, scaler, estados aleatórios, ordem das janelas, contadores e históricos conforme a implementação de cada fase.
+
+As verificações de compatibilidade e assinatura variam entre fases. A fase 2 não possui proteção por assinatura do código MoE nesta versão; preserve o notebook correspondente à rodada. Nas demais fases, consulte o escopo das assinaturas documentadas antes de alterar funções ou classes.
+
+A avaliação dos checkpoints já possui interface por comando em `evaluate.py`. O treinamento e a retomada continuam nos notebooks; uma interface geral de treino por comando, caso exigida pela entrega, permanece separada dessa avaliação.
+
+## Integridade da referência
+
+A referência oficial é `fase-1/resultados_fase1_wsl_flash/`. Os pesos antigos em `data/` não identificam esta rodada.
+
+| Arquivo | SHA-256 |
+|---|---|
+| `gpt_corpus.pt` | `73390ec0bf18f7ce12265c4fe736ab472f9eb8872c6eb7203a67c646cf48435e` |
+| `gpt_corpus_melhor.pt` | `0b927a4084ead457c25d142710cf30c52f735af0be0e14e3021e1259b73db539` |
+
+O checkpoint final identifica a referência usada para herdar o protocolo; o melhor checkpoint é selecionado por validação e utilizado nas comparações aplicáveis. Ambos alcançaram o passo 13.424 nesta rodada.
+
+Para conferir um peso a partir da raiz do projeto, no Ubuntu/WSL:
+
+```bash
+sha256sum fase-1/resultados_fase1_wsl_flash/gpt_corpus_melhor.pt
+```
+
+No PowerShell:
+
+```powershell
+Get-FileHash -Algorithm SHA256 -LiteralPath "fase-1/resultados_fase1_wsl_flash/gpt_corpus_melhor.pt"
+```
+
+Compare os 64 caracteres com o valor esperado, desconsiderando maiúsculas/minúsculas. Os hashes dos outros 14 checkpoints estão nos READMEs das respectivas fases e nos resumos. Preserve notebooks, pesos, resumos e logs como registro conjunto.
+
+## Limitações e situação da entrega
+
+- Uma semente por configuração, corpus acadêmico específico e escala pequena; não há estimativa de variabilidade entre sementes nem teste de significância.
+- O total de parâmetros aproximado e o orçamento de tokens igual não igualam FLOPs, supervisão, custo ou exposição ao texto.
+- MLA e MTP são adaptações explicitadas; não são reproduções completas das arquiteturas de referência.
+- As análises de roteamento são descritivas, com categorias heurísticas, suporte desigual e dependência entre janelas de um mesmo documento.
+- As medições temporais refletem o ambiente e a instrumentação registrados.
+
+| Item | Situação |
+|---|---|
+| Vanilla e benchmark das quatro otimizações | Concluídos |
+| Dois MoEs e análises dos especialistas | Concluídos |
+| RMSNorm + SwiGLU | Concluído |
+| MLA, MTP, BPE 8k e BPE 32k | Concluídos |
+| Conferência dos checkpoints enviados e resultados da série | Realizada; hashes documentados por fase |
+| READMEs das fases | Padronizados |
+| Artigo e apresentação | Alinhar aos resultados finais desta série |
+| Distribuição no GitHub e Drive | Conferir publicação dos arquivos e pesos atualizados |
+| `evaluate.py` e avaliação por comando | Implementados; testes CPU concluídos |
+| Conferência completa do avaliador com validação oficial em CUDA | Executar `python evaluate.py --all --split val --device cuda --check-reference` |
+| Treino por comando | Treinos disponíveis nos notebooks; CLI de treino ainda não implementada |
+| Teste reservado | Aguardar liberação e avaliar checkpoints registrados |
+
+Quando o teste for liberado, os checkpoints previamente registrados devem ser avaliados sem retreino ou seleção pelo teste. O BPB deverá ser acrescentado aos resultados no prazo da atividade.
 
 ## Referências
 
-- Sebastian Raschka. [Build a Large Language Model (From Scratch) — código e materiais](https://github.com/rasbt/LLMs-from-scratch).
-- Fedus et al. [Switch Transformers](https://arxiv.org/abs/2101.03961).
-- [Qwen3 Technical Report](https://arxiv.org/abs/2505.09388).
-- DeepSeek-AI. [DeepSeek-V2](https://arxiv.org/abs/2405.04434).
-- Gloeckle et al. [Better & Faster Large Language Models via Multi-token Prediction](https://arxiv.org/abs/2404.19737).
-- Zhang e Sennrich. [Root Mean Square Layer Normalization](https://arxiv.org/abs/1910.07467).
-- Shazeer. [GLU Variants Improve Transformer](https://arxiv.org/abs/2002.05202).
-- Enunciado da Atividade 1 da disciplina: protocolo, orçamento, métricas e requisitos de entrega.
+- Sebastian Raschka. *Build a Large Language Model (From Scratch)* — [código e materiais](https://github.com/rasbt/LLMs-from-scratch).
+- Fedus et al. *Switch Transformers* — [artigo](https://arxiv.org/abs/2101.03961).
+- Qwen Team. *Qwen3 Technical Report* — [artigo](https://arxiv.org/abs/2505.09388).
+- Zhang e Sennrich. *Root Mean Square Layer Normalization* — [artigo](https://arxiv.org/abs/1910.07467).
+- Shazeer. *GLU Variants Improve Transformer* — [artigo](https://arxiv.org/abs/2002.05202).
+- DeepSeek-AI. *DeepSeek-V2* — [artigo](https://arxiv.org/abs/2405.04434).
+- Gloeckle et al. *Better & Faster Large Language Models via Multi-token Prediction* — [artigo](https://arxiv.org/abs/2404.19737).
+- Sennrich et al. *Neural Machine Translation of Rare Words with Subword Units* — [artigo](https://aclanthology.org/P16-1162/).
+- Enunciado e materiais da Atividade 1 de LLMs da UFCG.

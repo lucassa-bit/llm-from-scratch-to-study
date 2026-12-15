@@ -7,7 +7,7 @@
     "diferenca_parametros": 88,
     "diferenca_percentual": 0.0007709819225765936
   },
-  "checkpoint_vanilla_sha256": "0d3cf770df8388343d10ef1299f6c25cb99071a7c02b13e04bb2aa1b8603cc0c",
+  "checkpoint_vanilla_sha256": "73390ec0bf18f7ce12265c4fe736ab472f9eb8872c6eb7203a67c646cf48435e",
   "assinatura_tokenizador": "37c5e992abbbd79d3aa320207b90a41bb3d8f7aeee74d434e5255a9ced8ba7d2",
   "execucao": {
     "assinatura_treino": "6297f3f3673d854a56594376ce33ffef1799f834292c0f99653cfcdc1a053ed9",
@@ -21,9 +21,9 @@
     "usar_compile": true,
     "demonstracao": false,
     "bytes_validacao": 7899671,
-    "assinatura_codigo": "977e4503019e1e3730e98de393e4a31c1b168ad1016587c0c7e7e82ef7b90671",
+    "assinatura_codigo": "3debac73224a2c1b4fd9022d2286e95cd028e70d77fb76cc4fad5d2fcb18c418",
     "experimento": "treino_4_rmsnorm_swiglu",
-    "checkpoint_vanilla_sha256": "0d3cf770df8388343d10ef1299f6c25cb99071a7c02b13e04bb2aa1b8603cc0c",
+    "checkpoint_vanilla_sha256": "73390ec0bf18f7ce12265c4fe736ab472f9eb8872c6eb7203a67c646cf48435e",
     "pytorch": "2.14.1+cu130"
   },
   "modo_demonstracao": false,
@@ -51,22 +51,22 @@
   "tokens_processados": 27492352,
   "validacao_melhor": {
     "tokens_avaliados": 1578445,
-    "loss": 4.572197231419676,
-    "perplexidade": 96.75647274408101,
-    "nll_nats": 7216961.858948231,
+    "loss": 4.572158284866407,
+    "perplexidade": 96.75270448634191,
+    "nll_nats": 7216900.3839559555,
     "bytes_utf8": 7899671,
-    "bpb": 1.3180137608502187
+    "bpb": 1.3180025338426011
   },
-  "tempo_treino_s": 185.85739748408741,
-  "tempo_parede_s": 273.64418151899736,
+  "tempo_treino_s": 177.069890603776,
+  "tempo_parede_s": 364.0456561639985,
   "updates_ignorados_amp": 3,
   "parametros_totais": 11414104,
   "parametros_ativos_convencao_densa": 11414104,
   "convencao_parametros_ativos": "Todos os parâmetros do modelo denso",
-  "pico_memoria_alocada_mib": 667.63671875,
-  "tokens_por_segundo_treino": 147921.7527639911,
+  "pico_memoria_alocada_mib": 604.2734375,
+  "tokens_por_segundo_treino": 155262.71522649107,
   "sha256_checkpoints": {
-    "gpt_rmsnorm_swiglu.pt": "4e30ccb3b39044044d9aaf86ddfc13cd773a802654cf846e2550c8c83ae75038",
-    "gpt_rmsnorm_swiglu_melhor.pt": "fea50549839602ea98b0023756e012df06d1cbf86f0047f0841335e81c7e1fe8"
+    "gpt_rmsnorm_swiglu.pt": "161af93b3f4fa259eabf49eff18ab0850a8c466c3f1a19d0be31563b81c1d866",
+    "gpt_rmsnorm_swiglu_melhor.pt": "b3afbb3898f1cb623c4711c05bb4fce7d6ce2c2c37a0aa0a5901d2de548e5414"
   }
 }

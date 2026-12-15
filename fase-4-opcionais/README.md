@@ -1,161 +1,323 @@
-# Fase 4 — extensões opcionais: resultados finais
+# Fase 4 — MLA, MTP e vocabulários BPE
 
-Projeto: Mestrado UFCG — LLM. Autor: Lucas Santos Andrade.
+## Objetivo e conclusões da fase
 
-As três categorias opcionais foram implementadas e seus quatro treinos adicionais foram concluídos: MLA, multi-token prediction e modelos densos com vocabulários de 8k e 32k. O vanilla de 16k já treinado é a referência do estudo de vocabulário. Na alternativa «MLA ou sliding-window», foi escolhida MLA.
+Investigar compressão de cache, previsão de múltiplos tokens e tamanhos alternativos de vocabulário, comparando cada extensão com o vanilla congelado.
 
-Este pacote consolida evidências das execuções WSL/CUDA enviadas em notebooks. Não contém os pesos binários, o corpus nem os caches completos. Preserve esses arquivos no projeto original. Não é necessário repetir os treinos para usar as tabelas e os gráficos aqui reunidos.
+| Experimento | Pergunta | Modificação | Resposta observada nesta rodada |
+|---|---|---|---|
+| MLA | Quanto cache é economizado e qual o efeito em qualidade e decode? | Compressão conjunta de K/V em dimensão latente 64 |  Reduziu o cache K/V em **87,5%**, mas o decode ficou aproximadamente **5,9% mais lento**. O BPB piorou de **1,3213 para 1,3357**. |
+| MTP | A supervisão de alvos futuros melhora a previsão principal? | Duas cabeças auxiliares para t+2 e t+3 |A supervisão auxiliar **não melhorou a previsão principal**: BPB de **1,3620**, com maior custo de treino e memória. | 
+| BPE 8k | Qual o efeito de reduzir o vocabulário sobre BPB e custo? | BPE de 8.000 entradas treinado somente no treino | Reduziu parâmetros e memória e aumentou tokens/s, mas piorou o BPB para **1,3700**. |
+| BPE 32k | Qual o efeito de ampliar o vocabulário sobre BPB e custo? | BPE de 32.000 entradas treinado somente no treino | Apresentou o menor BPB, **1,2905**, com mais parâmetros, memória e tempo de treino. |
 
-## Resultados
+As extensões são opcionais no enunciado. Tokens principais iguais não significam FLOPs, supervisão, quantidade de texto ou tempo iguais.
 
-| Modelo | Parâmetros totais | BPB ↓ | Loss¹ | PPL¹ | Tokens/s² | Pico GPU MiB |
-|---|---:|---:|---:|---:|---:|---:|
-| Vanilla 16k | 11414016 | 1.3213 | 4.5836 | 97.87 | 137800 | 717.3 |
-| MLA conjunta | 11086336 | 1.3357 | 4.6337 | 102.89 | 175824 | 599.8 |
-| MTP linear | 19606016 | 1.3620 | 4.7249 | 112.72 | 94876 | 1459.3 |
-| Vocabulário 8k | 7318016 | 1.3700 | 4.3165 | 74.93 | 173693 | 395.1 |
-| Vocabulário 32k | 19606016 | 1.2905 | 4.7575 | 116.46 | 124776 | 1017.1 |
+Os quatro treinos foram concluídos, com 13.424 passos e 27.492.352 tokens principais por configuração. Os oito checkpoints conferem com os hashes dos resumos; as assinaturas das células marcadas conferem com os quatro notebooks executados. Este documento reúne os resultados da nova série, sem reutilizar números das execuções anteriores.
 
-¹ Loss por token e PPL não são diretamente comparáveis entre 8k, 16k e 32k.
+As respostas são locais a esta rodada. Nos vocabulários, parâmetros e exposição ao corpus também variam, como detalhado nas análises específicas.
 
-² Tokens/s não representam a mesma quantidade de texto por segundo entre tokenizadores. O baseline de desempenho foi transcrito com o arredondamento da tabela de origem.
+## Organização dos arquivos
 
-![Comparação das extensões](figuras/comparacao_opcionais.png)
+| Notebook | Experimento | Pasta de resultados |
+|---|---|---|
+| `gpt_mla_fase4.ipynb` | MLA | `resultados_mla/` |
+| `gpt_mtp_fase4.ipynb` | MTP | `resultados_mtp/` |
+| `gpt_vocab_8k_fase4.ipynb` | BPE 8k | `resultados_vocab_8k/` |
+| `gpt_vocab_32k_fase4.ipynb` | BPE 32k | `resultados_vocab_32k/` |
 
-- **MLA conjunta:** BPB 1,3357 contra 1,3213 do vanilla. No treino registrado, throughput 27,6% maior e pico GPU 16,4% menor. O decode medido caiu de 291,14 para 255,29 tokens/s, aproximadamente 12,3% menor. Economia de armazenamento do cache não garante decode mais rápido.
-- **MTP com cabeças lineares:** BPB 1,3620, throughput menor e pico GPU maior. A supervisão extra não melhorou a validação nesta configuração e neste orçamento. É um resultado negativo do experimento, não uma conclusão geral sobre MTP.
-- **Vocabulário:** o 32k apresentou menor BPB entre 8k, 16k e 32k: 1,2905, redução descritiva de 2,33% em relação ao 16k. As dimensões de embeddings/cabeça e a exposição ao texto mudaram; não se trata de uma comparação com parâmetros ou FLOPs iguais.
+Cada pasta de resultados contém `modelo.pt`, `modelo_melhor.pt`, `resumo.json`, `performance.csv`, `validacao.csv`, `verificacao_pipeline.json`, `treino.png`, `validacao.png`, `amostras_oficiais.json` e a comparação individual com o vanilla em CSV/Markdown. A MLA acrescenta `cache_bytes.csv` e `cache_latencia.csv`.
 
-Uma semente por configuração, sem intervalo de confiança. As diferenças são descritivas das execuções observadas.
+Os BPEs e caches específicos ficam em `dados_preparados/vocab_8k/` e `dados_preparados/vocab_32k/`. Cada pasta contém `tokenizer.json`, `tokenizer_meta.json` e `tokens_cache.pt`.
 
-## Protocolo
+A consolidação deste README acrescenta:
 
-| Item | Valor |
-|---|---|
-| Ambiente observado | Ubuntu/WSL, Python 3.12.3, PyTorch 2.14.1+cu130 |
-| GPU do projeto | NVIDIA GeForce RTX 5060, 8 GB |
-| Base | 4 blocos, 4 cabeças, dimensão 256, contexto 256, dropout 0,1 |
-| Semente | 42 |
-| Lote | 8 sequências |
-| Passos | 13.424 |
-| Tokens principais por passo | 2.048 |
-| Orçamento principal | 27.492.352 tokens por configuração |
-| LR | 3e-5 inicial, 3e-4 máximo, 3e-5 mínimo; warmup 1.342 passos e cosine decay |
-| Otimizações | FP16 com GradScaler, FlashAttention via SDPA, AdamW fused, torch.compile |
-| Inicialização | Do zero; pesos treinados do vanilla não são usados para inicializar as extensões |
-| Avaliação | Validação inicial e aproximadamente a cada 10% do treino |
-| Teste reservado | Não utilizado; aguarda liberação |
+- `dados/comparacao_opcionais.csv` e `.json`: tabela dos quatro opcionais com o vanilla;
+- `dados/checkpoints_sha256.csv`: hashes dos oito pesos;
+- `dados/tokenizadores_sha256.csv`: hashes dos arquivos BPE e assinaturas dos tokenizadores;
+- `figuras/`: gráficos consolidados, derivados dos resumos e CSVs desta rodada.
 
-Os testes sintéticos na GPU passaram antes dos treinos. O teste MLA em FP16 comparou cache incremental ao forward completo, com erro máximo registrado de 0,001953125. Os resumos reportam 2 updates AMP ignorados para MLA, 1 para MTP e 2 para cada vocabulário. O orçamento conta lotes consumidos, e não apenas updates efetivos.
+Os pesos, caches e arquivos complementares ignorados pelo Git são distribuídos pela [pasta do Google Drive](https://drive.google.com/drive/folders/1reauX7LgtiufapgeYf9qsxkKj0AQcMZj). Preserve os caminhos relativos ao restaurar a entrega.
 
-## Exposição ao texto no estudo de vocabulário
+## Dados, tokenizador e referência
 
-| Vocabulário | Tokens disponíveis no treino | Janelas disponíveis | Consumidas | Repetidas | Passagens equivalentes pelas janelas |
-|---|---:|---:|---:|---:|---:|
-| 8k | 30.287.431 | 118.310 | 107.392 | 0 | 0,907717 |
-| 16k | 27.492.935 | 107.394 | 107.392 | 0 | 0,999981 |
-| 32k | 25.847.382 | 100.966 | 107.392 | 6.426 | 1,063645 |
+A referência é `fase-1/resultados_fase1_wsl_flash/`. O SHA-256 de `gpt_corpus.pt`, usado para herdar o protocolo, é:
 
-Para fixar tokens, o 8k consumiu um prefixo de uma permutação das janelas. O 32k consumiu todas as janelas e parte de outra permutação. Não declarar «uma época» para todos os vocabulários. A escolha mantém batch × contexto × passos, mas não mantém bytes, documentos ou FLOPs iguais. Mesmo contexto de 256 tokens cobre quantidades diferentes de texto.
-
-BPEs 8k/32k foram treinados apenas em `train.txt`, com ByteLevel, frequência mínima 2 e separador especial da referência. O 16k é o tokenizador fornecido. A validação é o mesmo texto, com 7.899.671 bytes UTF-8, sem ajuste do tokenizador sobre ela.
-
-## O que foi modificado
-
-### MLA
-
-Compressão conjunta KV: dimensão 256 → latente 64, com reconstrução de K/V no treino e SDPA causal. Na inferência incremental, guarda-se o latente, absorvendo as projeções de K e V no cálculo de atenção/contexto. Mantêm-se posições aprendidas e o limite de 256 tokens.
-
-É uma adaptação didática, não uma reprodução integral do DeepSeek-V2: não implementa RoPE desacoplado, compressão de Q nem kernels especializados. O total caiu para 11.086.336 parâmetros. A análise deve considerar essa diferença.
-
-O payload calculado do cache para 4 camadas, lote 1, contexto 256 e FP16 é 1 MiB no vanilla e 0,125 MiB na MLA, redução teórica de 87,5%. **Este cálculo não é a memória GPU total nem uma medição importada do CSV do computador de execução.** Os anexos permitem confirmar o decode observado; os valores numéricos dos arquivos `cache_bytes.csv` e `cache_latencia.csv`, incluindo pico incremental, ainda devem ser preservados junto à entrega local.
-
-### MTP
-
-Duas cabeças lineares adicionais para t+2/t+3 sobre o mesmo estado causal, com objetivo igual à média das três cross-entropies. Avaliação e geração usam apenas t+1. Não há speculative decoding nem blocos Transformer próprios por horizonte.
-
-São 19.606.016 parâmetros totais e ativos no treino. Na inferência, 11.414.016 entram no caminho de t+1; as cabeças auxiliares continuam armazenadas no checkpoint. Além dos 27.492.352 alvos principais, cada horizonte auxiliar recebeu 27.492.352 rótulos válidos. Mesmo orçamento principal não significa igual supervisão ou custo computacional.
-
-### Vocabulário
-
-Mantém-se o tronco denso e muda-se a dimensão de embeddings e cabeça de saída conforme o vocabulário. Não há weight tying. Use **BPB** como métrica de qualidade entre tokenizadores. A perplexidade 74,93 do 8k não significa qualidade superior à perplexidade 97,87 do 16k.
-
-## Organização deste pacote
-
-| Caminho | Conteúdo |
-|---|---|
-| `RELATORIO_RESULTADOS_FASE4.md` | Texto de análise e limitações para apoiar a redação do artigo |
-| `dados/comparacao_opcionais.csv`, `.json`, `.md` | Comparação final com o vanilla |
-| `dados/validacao_extraida_logs.csv` | Pontos de validação impressos nos notebooks; arredondados como nos logs |
-| `dados/cache_payload_calculado.csv` | Valores derivados da arquitetura, identificados como cálculo |
-| `dados/decode_mla_medido.csv` | Throughput mediano de decode transcrito da execução MLA |
-| `dados/proveniencia.json` | Arquivos de origem, hashes dos notebooks e assinaturas de código |
-| `resumos/` | Quatro resumos finais extraídos integralmente das saídas |
-| `figuras/` | Quatro gráficos consolidados em PNG |
-| `evidencias/` | Quatro notebooks executados originais e oito figuras extraídas deles |
-| `MANIFESTO_SHA256.csv` | Integridade dos arquivos deste pacote |
-
-A curva MTP extraída do texto pode iniciar depois das outras, pois o notebook foi retomado no passo 4.028. Não foram inventados pontos anteriores; as figuras originais também estão preservadas. A linha tracejada do vanilla é apenas seu BPB final, não uma curva de treino reconstruída.
-
-## Onde colocar no projeto
-
-Extraia esta pasta ao lado de `fase-4-opcionais`, em `/mnt/d/llm-from-scratch/fase-4-consolidada` (ou no diretório equivalente do Windows). Ela é uma pasta de documentação; não substitui os diretórios de resultados.
-
-Preserve no projeto original:
-
-- `fase-4-opcionais/resultados_mla/`;
-- `fase-4-opcionais/resultados_mtp/`;
-- `fase-4-opcionais/resultados_vocab_8k/`;
-- `fase-4-opcionais/resultados_vocab_32k/`;
-- `fase-4-opcionais/dados_preparados/`;
-- a referência `fase-1/resultados_fase1_wsl_flash/` e `data/`.
-
-Para completar as evidências numéricas de cache na pasta consolidada, copie os CSVs existentes da execução original no terminal WSL, a partir da raiz do projeto:
-
-```bash
-cp fase-4-opcionais/resultados_mla/cache_bytes.csv fase-4-consolidada/dados/
-cp fase-4-opcionais/resultados_mla/cache_latencia.csv fase-4-consolidada/dados/
+```text
+73390ec0bf18f7ce12265c4fe736ab472f9eb8872c6eb7203a67c646cf48435e
 ```
 
-Os arquivos adicionados depois da extração não constam do manifesto original do pacote. Os números de cache calculados não devem ser substituídos por uma alegação de medição antes de conferir esses CSVs.
+O melhor checkpoint vanilla, utilizado no diagnóstico de cache, é `gpt_corpus_melhor.pt`:
 
-## Consultar ou reproduzir
+```text
+0b927a4084ead457c25d142710cf30c52f735af0be0e14e3021e1259b73db539
+```
 
-Os notebooks de `evidencias/` são fotografias das execuções, com nomes de upload; não execute diretamente nessa subpasta. Para reproduzir no projeto, utilize uma cópia do notebook correspondente à versão de código da execução, com o nome `gpt_opcionais_fase4.ipynb` na pasta de trabalho original. Arquive os resultados existentes e utilize uma pasta separada para uma repetição independente. Não altere arquivos ou diretórios de retomada para contornar assinaturas.
+São necessários `data/train.txt`, `data/val.txt`, `data/tokenizer.json`, o resumo e os checkpoints vanilla. O código compara as assinaturas dos textos e do BPE de referência antes da preparação dos dados. Os pesos dos opcionais são inicializados do zero, sem transferência dos pesos treinados do vanilla.
 
-MLA/MTP foram executados antes da correção de memória; os vocabulários, depois dela. A correção preserva as arquiteturas e o protocolo, troca a tokenização integral pela tokenização em fronteiras de documentos/EOT e limita paralelismo de preparação/compilação. As assinaturas distintas estão em `dados/proveniencia.json`. Nos testes de amostras, os IDs por documento coincidiram com os da tokenização integral. Isso não constitui medição de consumo máximo no corpus completo.
+A tokenização usa cache compatível ou processamento por documentos, preservando a fronteira do token especial `<|endoftext|>` e a ordem original. Os novos tokenizadores são treinados somente em `train.txt`; validação não é usada para ajustá-los.
 
-Para um experimento novo ou uma repetição isolada, primeiro use:
+## Modelo e alterações de arquitetura
+
+### MLA — compressão KV conjunta
+
+A adaptação comprime os estados usados para K/V em dimensão 64 e reconstrói as projeções para a atenção. Mantém posições aprendidas, sem RoPE desacoplado; não reproduz toda a arquitetura DeepSeek-V2.
+
+No treino, a atenção usa K/V reconstruídos. No decode, o cache persistente mantém o latente. A equivalência entre forward completo e cache incremental foi testada nos componentes e no teste GPU da MLA, dentro das tolerâncias numéricas utilizadas.
+
+### MTP — cabeças auxiliares
+
+O modelo mantém o tronco e a cabeça principal e acrescenta duas cabeças lineares auxiliares. O objetivo de treino é a média das cross-entropies de t+1, t+2 e t+3. Os alvos auxiliares respeitam o deslocamento e usam `-100` quando não há token válido. Avaliação e geração usam somente a cabeça principal.
+
+### Vocabulários BPE
+
+Os dois BPEs foram treinados exclusivamente no treino, com o processamento da referência e seus tokens especiais. O tamanho do embedding de entrada e da cabeça de logits acompanha o vocabulário; o tronco Transformer mantém a configuração base.
+
+Os arquivos `tokenizer.json` foram conferidos contra `tokenizer_meta.json`, e os tamanhos de 8.000 e 32.000 entradas foram verificados. Os hashes físicos e as assinaturas registradas na execução estão em `dados/tokenizadores_sha256.csv`; são conceitos diferentes, pois a assinatura usa a serialização do tokenizador.
+
+## Protocolo experimental
+
+| Item | Configuração |
+|---|---:|
+| Blocos Transformer | 4 |
+| Cabeças por bloco | 4 |
+| Dimensão do modelo | 256 |
+| Contexto | 256 tokens |
+| Dropout | 0,1 |
+| Lote | 8 sequências |
+| Tokens principais por passo | 2.048 |
+| Passos por experimento | 13.424 |
+| Tokens principais por experimento | 27.492.352 |
+| Semente | 42 |
+| Warmup | 1.342 passos |
+| LR inicial / máximo / mínimo | 3e-5 / 3e-4 / 3e-5 |
+| Gradient clipping | Norma 1,0 |
+| Weight decay | 0,1 em matrizes; zero em vetores |
+| Validação | Inicial e aproximadamente a cada 10% |
+| Checkpoints | A cada 500 passos e ao encerrar a sessão |
+
+O scheduler e o orçamento são herdados do vanilla. Os passos contam por lote consumido, inclusive quando AMP ignora uma atualização. Foram registrados dois updates ignorados em MLA, dois em BPE 8k, dois em BPE 32k e um em MTP.
+
+Foram conferidos 11 registros de validação e a conclusão no passo 13.424 em cada experimento. Todos os melhores registros ocorreram no final do orçamento. Loss, perplexidade e BPB avaliam somente a previsão principal t+1.
+
+## Ambiente e verificações do pipeline
+
+As execuções usam o ambiente WSL/CUDA da série, com PyTorch `2.14.1+cu130` e RTX 5060 de 8 GB. O treino utiliza FP16/GradScaler, FlashAttention via SDPA, AdamW fused e `torch.compile(fullgraph=True)`. Os limites de threads de tokenização e compilação são definidos antes das importações para reduzir pressão sobre RAM.
+
+Os testes de componentes verificam causalidade, shapes e alvos/cache aplicáveis. Os testes GPU executam três passos com o pipeline otimizado em modelos separados, exigindo ao menos um update aplicado. Os arquivos `verificacao_pipeline.json` estão presentes nos quatro resultados; seus passos não entram no orçamento oficial.
+
+## Como consultar, executar e retomar
+
+Coloque os quatro notebooks na pasta `fase-4-opcionais/` e preserve os nomes da tabela de organização. A inicialização localiza o arquivo, os dados e a referência vanilla; `PASTA_VANILLA_MANUAL` permite apontar diretamente para o baseline quando necessário.
+
+### Consultar a rodada concluída
+
+Use os arquivos desta série e os controles:
 
 ```python
-EXPERIMENTO = 'vocab_32k'  # ou 'mla', 'mtp', 'vocab_8k'
 EXECUTAR_TREINO = False
-EXECUTAR_VERIFICACOES_GPU = True
-GERAR_DIAGNOSTICOS_FINAIS = True
-PASSOS_NESTA_SESSAO = None
-ADMITIR_REPETICAO_VOCAB = True
+EXECUTAR_VERIFICACOES_GPU = False
+GERAR_DIAGNOSTICOS_FINAIS = False
 ```
 
-Selecione o kernel **LLM - WSL CUDA**, Python `/home/lucas/ambientes/llm/bin/python`, reinicie e execute em ordem. Após os testes, habilite `EXECUTAR_TREINO=True` e desabilite as verificações GPU. O notebook retomará um checkpoint compatível, caso exista; não se deve chamar isso de nova execução independente.
+O notebook recarrega checkpoints compatíveis. `finalizar_opcional` exige orçamento completo para declarar o resultado. Reexecutar avaliação, comparação ou gráficos pode atualizar arquivos derivados; preserve os pacotes congelados como registro original.
 
-A preparação integral inicial esgotou a RAM e o swap do WSL. Os treinos de vocabulário concluídos utilizaram a versão de preparação por documento. Aumentar swap ajuda a evitar encerramento, mas não acelera a preparação.
+### Novo treino independente
 
-Esta consolidação **não acrescenta uma interface de reprodução de cada treino por um único comando**. Essa exigência, `evaluate.py`, artigo SBC e apresentação pertencem à entrega geral e precisam ser conferidos separadamente. Os CSVs e gráficos deste pacote são resultados das execuções, não substituem os checkpoints nem os scripts de avaliação.
+Preserve as pastas anteriores antes de usar uma saída nova. Na primeira passagem:
 
-## Limitações e conclusões permitidas
+```python
+EXECUTAR_TREINO = False
+EXECUTAR_VERIFICACOES_GPU = True
+```
 
-1. Uma execução por configuração e semente 42; sem teste de significância ou estimativa da variabilidade.
-2. GPU RTX 5060 local: não apresentar os tempos como resultados de uma T4.
-3. Mesmo orçamento principal, mas parâmetros, supervisão auxiliar, bytes e custo de computação variam.
-4. As variantes MLA/MTP são simplificações explicitadas; conclusões limitadas a essas implementações.
-5. Throughput e pico de treino podem incluir efeitos de aquecimento/compilação e sessões. Não são um microbenchmark isolado de cada componente. O baseline de desempenho disponível na tabela está arredondado.
-6. Tempo de parede vem dos contadores do treino: não inferir duração total de preparação, treinamento do BPE, pausas humanas ou análises posteriores.
-7. Amostras continuam repetitivas, sobretudo em geração gulosa. Métricas melhores não demonstram boa factualidade, qualidade de citações ou capacidade de seguir instruções.
-8. Sem teste reservado nem evidência de generalização para outros corpora/escalas.
+Após os testes, salve, reinicie o kernel e execute em ordem com:
+
+```python
+EXECUTAR_TREINO = True
+EXECUTAR_VERIFICACOES_GPU = False
+GERAR_DIAGNOSTICOS_FINAIS = True
+PASSOS_NESTA_SESSAO = None
+```
+
+`None` executa até o orçamento. Um inteiro positivo limita os novos passos da sessão, salvando o checkpoint. Esses passos pertencem ao mesmo orçamento. Cada extensão deve usar kernel próprio; execute uma por vez na GPU. Os quatro arquivos separados não iniciam automaticamente uma fila.
+
+### Retomada
+
+O checkpoint guarda modelo, otimizador, scheduler, GradScaler, RNGs, ordem das janelas, contadores e históricos. A especificação confere experimento, configuração, dados, tokenizador, exposição, assinatura de código e referência vanilla. Um orçamento já completo não recebe novos passos.
+
+Uma alteração de funções assinadas pode tornar o checkpoint incompatível. Para novos experimentos, use outra saída ou cópia isolada, sem remover as verificações. A interface de reprodução por um único comando e o avaliador geral `evaluate.py` permanecem no fechamento da entrega.
+
+## Resultados de qualidade
+
+| Modelo | Parâmetros totais | Ativos treino / inferência | Loss/token | PPL | BPB ↓ |
+|---|---:|---:|---:|---:|---:|
+| Vanilla 16k | 11.414.016 | 11.414.016 / 11.414.016 | 4,583627 | 97,8687 | 1,321309 |
+| MLA | 11.086.336 | 11.086.336 / 11.086.336 | 4,633679 | 102,8919 | 1,335737 |
+| MTP | 19.606.016 | 19.606.016 / 11.414.016 | 4,724912 | 112,7206 | 1,362036 |
+| BPE 8k | 7.318.016 | 7.318.016 / 7.318.016 | 4,316520 | 74,9274 | 1,369982 |
+| BPE 32k | 19.606.016 | 19.606.016 / 19.606.016 | 4,757537 | 116,4587 | 1,290524 |
+
+**Loss por token e perplexidade são comparáveis somente com o mesmo tokenizador. Entre 8k, 16k e 32k, use BPB.** O denominador é o mesmo texto de validação, com 7.899.671 bytes UTF-8; todos os alvos após o primeiro token são cobertos, incluindo a cauda.
+
+![BPB dos quatro opcionais e do vanilla](figuras/comparacao_bpb.png)
+
+**Leitura:** menor BPB representa menor perda por byte. O 32k apresentou o menor BPB observado, aproximadamente 2,33% abaixo do vanilla. Isso não isola um efeito causal do tamanho do vocabulário, pois capacidade e exposição também mudam.
+
+![Evolução do BPB na validação dos opcionais](figuras/curvas_validacao_bpb.png)
+
+**Leitura:** o eixo horizontal mede tokens principais de treino. A linha horizontal tracejada é apenas o **BPB final do vanilla**, não sua curva ao longo do treinamento. As curvas dos opcionais vêm de seus `validacao.csv`.
+
+## Resultados de eficiência
+
+| Modelo | Tokens/s | Pico GPU alocado MiB | Tempo de treino s | Tempo do ciclo s |
+|---|---:|---:|---:|---:|
+| Vanilla 16k | 158.296 | 605,25 | 173,68 | 311,93 |
+| MLA | 151.933 | 599,83 | 180,95 | 338,27 |
+| MTP | 92.705 | 1.154,79 | 296,56 | 506,59 |
+| BPE 8k | 201.695 | 394,77 | 136,31 | 221,26 |
+| BPE 32k | 123.014 | 1.016,27 | 223,49 | 421,74 |
+
+![Throughput, memória e tempo do ciclo dos opcionais](figuras/eficiencia_opcionais.png)
+
+**Leitura:** throughput é tokens principais divididos pelo tempo de treino registrado. Entre vocabulários, tokens/s não equivale a bytes/s iguais. MTP acrescenta cabeças e supervisão; seus tokens principais não contabilizam todos os rótulos auxiliares como unidades independentes do orçamento.
+
+O tempo do ciclo inclui validação, persistência e efeitos da sessão, mas não toda a preparação dos dados nem as análises finais. Como o contador é atualizado antes do salvamento, o custo da última gravação não fica integralmente coberto. Compilação, aquecimento e retomadas limitam comparações temporais. Pico alocado não é memória reservada, tamanho de cache ou RAM do sistema.
+
+## Análises específicas da fase
+
+### MLA — cache e decode
+
+![Memória do cache e decode medido da MLA](figuras/cache_mla.png)
+
+#### Cache persistente
+
+Com quatro blocos, lote 1, contexto de 256 tokens e FP16:
+
+| Modelo | Cache persistente |
+|---|---:|
+| Vanilla | 1.048.576 bytes (1.024 KiB) |
+| MLA conjunta | 131.072 bytes (128 KiB) |
+
+A redução medida é **87,5%**. Isso se refere aos tensores persistentes do cache, não a uma redução equivalente de toda a VRAM. Os tamanhos para 32, 64, 128 e 256 tokens estão em `resultados_mla/cache_bytes.csv`.
+
+#### Velocidade de decode
+
+Foram medidos prefill de 32 tokens e 64 passos incrementais sobre tokens fixos da validação, com uma rodada inicial de aquecimento e três repetições medidas. Não é um teste de geração livre ponta a ponta.
+
+| Modelo | Decode mediano tokens/s | Pico incremental MiB |
+|---|---:|---:|
+| Vanilla | 303,12 | 15,09 |
+| MLA conjunta | 285,16 | 14,08 |
+
+A MLA foi aproximadamente **5,92% mais lenta** no decode mediano desta rodada. As hastes da figura representam mínimo e máximo observados, não intervalos de confiança. O BPB piorou em relação ao vanilla: a compressão economizou cache sem demonstrar ganho de qualidade ou velocidade nesta configuração.
+
+![Loss de treino principal da MLA](resultados_mla/treino.png)
+
+![Validação da MLA](resultados_mla/validacao.png)
+
+### MTP — supervisão e resultado
+
+Cada horizonte auxiliar recebeu **27.492.352 rótulos válidos** nesta execução. Portanto, o total de tokens principais iguala o orçamento declarado, mas não iguala supervisão nem custo computacional ao vanilla. São 19.606.016 parâmetros no modelo treinado e 11.414.016 ativos na inferência principal, segundo a convenção do resumo.
+
+O MTP apresentou BPB 1,362036, pior que o vanilla. Isso não refuta MTP em geral: as cabeças são lineares, o orçamento é curto e a ponderação é a média simples; não há blocos auxiliares próprios nem decode especulativo.
+
+![Loss principal t+1 do treino MTP](resultados_mtp/treino.png)
+
+![Validação principal t+1 do MTP](resultados_mtp/validacao.png)
+
+**Leitura:** o gráfico de treino representa a loss principal t+1, não a média total do objetivo MTP. As losses por horizonte são registradas em `performance.csv`.
+
+### Vocabulários — exposição e resultado
+
+#### Exposição ao corpus com orçamento fixo
+
+| Configuração | Tokens disponíveis | Janelas consumidas | Janelas repetidas | Passagens equivalentes pelas janelas |
+|---|---:|---:|---:|---:|
+| MLA | 27.492.935 | 107.392 | 0 | 100,00% |
+| MTP | 27.492.935 | 107.392 | 0 | 100,00% |
+| BPE 8k | 30.287.431 | 107.392 | 0 | 90,77% |
+| BPE 32k | 25.847.382 | 107.392 | 6.426 | 106,36% |
+
+O 8k usa um prefixo de uma permutação das janelas disponíveis. O 32k precisa de outra permutação parcial para completar o orçamento, repetindo **6.426 janelas**. A repetição é permitida explicitamente e registrada. Não descreva esses dois treinos como uma passagem idêntica pelo mesmo texto.
+
+#### BPE 8k
+
+O BPB foi 1,369982. A memória e o número de parâmetros foram menores, mas a qualidade por byte ficou abaixo do vanilla. A perplexidade 74,9274 não demonstra superioridade sobre 16k/32k: a unidade de tokenização é diferente.
+
+![Loss de treino com BPE 8k](resultados_vocab_8k/treino.png)
+
+![Validação com BPE 8k](resultados_vocab_8k/validacao.png)
+
+#### BPE 32k
+
+O BPB foi 1,290524, o menor observado entre os vocabulários. Há mais parâmetros, mais texto por contexto em média e exposição distinta ao treino. Essas diferenças impedem isolar o tamanho do vocabulário como única causa do resultado.
+
+![Loss de treino com BPE 32k](resultados_vocab_32k/treino.png)
+
+![Validação com BPE 32k](resultados_vocab_32k/validacao.png)
+
+**Leitura das curvas individuais:** elas mostram loss por token do respectivo experimento. Não compare as alturas das losses entre BPEs como medida direta de qualidade. A comparação entre tokenizadores está na figura de BPB.
+
+## Amostras de geração
+
+Cada experimento produziu seis continuações: três prompts × geração gulosa/amostrada. São **24 amostras dos opcionais**, sem contar as já produzidas pelo vanilla.
+
+- `Nos últimos anos,`
+- `Este trabalho tem como objetivo`
+- `No contexto brasileiro,`
+
+A geração usa 60 novos tokens, top-k 1 no modo guloso e temperatura 0,9, top-k 20, top-p 0,9 na amostragem. As saídas estão em `amostras_oficiais.json` de cada pasta. São diagnósticos qualitativos, sem comprovação de factualidade ou qualidade equivalente à de modelos de conversação.
+
+## Integridade e checkpoints
+
+Os hashes abaixo foram calculados sobre os oito arquivos binários enviados e conferem com os resumos:
+
+| Caminho relativo a `fase-4-opcionais/` | SHA-256 |
+|---|---|
+| `resultados_mla/modelo.pt` | `451af67c8bd9999fe3c3927b0f75bf97bd4d5da1cc4d02fd1ee24e68e63bbd86` |
+| `resultados_mla/modelo_melhor.pt` | `23a59b704f5bc5d05f9e222b19053113952e4b778bfdc07239a5ff351731f601` |
+| `resultados_mtp/modelo.pt` | `b9c84316b194c6f78978c57f87957a4cc0b8f052e9d3564335e7b0a846f97ab0` |
+| `resultados_mtp/modelo_melhor.pt` | `58c4d53f79ccc77dd926930a0e05bf8876d8ea180fe5b4a1bb79d5950941c5a6` |
+| `resultados_vocab_8k/modelo.pt` | `ebd73ede2491e2cc113a5856a85c49453b221d6a5437930719bfccaa5664d268` |
+| `resultados_vocab_8k/modelo_melhor.pt` | `54f6dcfaa37c42e03311998a16b73097e5de403a1a31412430bc0e4830b72951` |
+| `resultados_vocab_32k/modelo.pt` | `38c936e7f9c29b8c0685a12c5849a26bb763e9a0b6220be319f8e342995b0e09` |
+| `resultados_vocab_32k/modelo_melhor.pt` | `a64dba04e7a6439231163b6e3a677153fc8ebb95017c13b78f36ad52849d02ea` |
+
+As células com a tag `implementacao` dos quatro notebooks executados têm a assinatura comum:
+
+```text
+74646901ecd9bf07bd62b3bf4898e2325c7efa90c846fb85e8e30a11c0c34d44
+```
+
+As funções/classes comuns são as mesmas; o experimento fica distinguido pela configuração e especificação. Essa assinatura cobre as fontes marcadas, não o arquivo completo nem as saídas das células.
+
+Para conferir um peso baixado, execute a partir de `fase-4-opcionais/`:
+
+```powershell
+Get-FileHash -Algorithm SHA256 -LiteralPath "resultados_mla/modelo_melhor.pt"
+```
+
+No Ubuntu/WSL:
+
+```bash
+sha256sum resultados_mla/modelo_melhor.pt
+```
+
+Compare os 64 caracteres, desconsiderando maiúsculas/minúsculas. Para avaliação, associe cada modelo ao seu próprio tokenizador. Não use BPE 16k com pesos 8k/32k.
+
+## Limitações e situação da entrega
+
+Os resultados têm uma semente, escala pequena e corpus acadêmico específico. MLA e MTP são adaptações explicitadas, não reproduções completas das arquiteturas de referência. Ativos, FLOPs, supervisão, exposição a bytes e custo de execução não foram igualados em todas as extensões. As diferenças pequenas não sustentam significância estatística ou superioridade geral.
+
+Com esta fase, a nova série contém os quatro treinos obrigatórios e quatro opcionais concluídos. Não é necessário repetir os treinos com base na conferência dos arquivos. O README geral, o artigo e a pasta de distribuição devem ser atualizados para esta série de resultados e hashes.
+
+O teste reservado ainda não foi avaliado. Quando liberado, deverá ser executado nos checkpoints previamente registrados, sem retreino ou seleção pelo teste, com inclusão do BPB no prazo previsto pela atividade.
 
 ## Referências
 
-- DeepSeek-AI. [DeepSeek-V2](https://arxiv.org/abs/2405.04434). Base conceitual da compressão KV; implementação aqui simplificada.
-- Gloeckle et al. [Better & Faster Large Language Models via Multi-token Prediction](https://arxiv.org/abs/2404.19737). Referência do objetivo com horizontes futuros; aqui cabeças lineares.
-- Sebastian Raschka. [LLMs-from-scratch](https://github.com/rasbt/LLMs-from-scratch). Código-base e materiais bônus indicados na disciplina.
-- Enunciado da Atividade 1: orçamento, métricas, prompts e extensões opcionais.
+- Sebastian Raschka. *Build a Large Language Model (From Scratch)* — [código e materiais](https://github.com/rasbt/LLMs-from-scratch).
+- DeepSeek-AI. *DeepSeek-V2* — [artigo](https://arxiv.org/abs/2405.04434).
+- Gloeckle et al. *Better & Faster Large Language Models via Multi-token Prediction* — [artigo](https://arxiv.org/abs/2404.19737).
+- Sennrich et al. *Neural Machine Translation of Rare Words with Subword Units* — [artigo](https://aclanthology.org/P16-1162/).
+- Enunciado da Atividade 1: orçamento, métricas e extensões opcionais da pós-graduação.

@@ -1,7 +1,7 @@
 {
   "experimento": "vocab_32k",
   "especificacao": {
-    "versao": 1,
+    "versao": 2,
     "experimento": "vocab_32k",
     "configuracao": {
       "tamanho_vocabulario": 32000,
@@ -14,6 +14,7 @@
       "tipo_modelo": "denso",
       "dimensao_latente": 64
     },
+    "checkpoint_vanilla_sha256": "73390ec0bf18f7ce12265c4fe736ab472f9eb8872c6eb7203a67c646cf48435e",
     "plano": {
       "passos": 13424,
       "tokens_por_passo": 2048,
@@ -43,7 +44,7 @@
       "epocas_equivalentes_janelas": 1.0636451874888577,
       "ordem_sha256": "50ce7c141b42675ac2baa79adde53abd7573d7eb4ff01e15ace693cf68bcd203"
     },
-    "assinatura_codigo": "820a48bcbb4dcdc0db87a9d0a5cf38441c807fd5df9b14ca8ba5d787551d5b49",
+    "assinatura_codigo": "74646901ecd9bf07bd62b3bf4898e2325c7efa90c846fb85e8e30a11c0c34d44",
     "pytorch": "2.14.1+cu130",
     "objetivo": "CE_t1"
   },
@@ -59,19 +60,19 @@
     "passo": 13424,
     "tokens": 27492352,
     "tokens_avaliados": 1485314,
-    "nll_nats": 7066454.6337890625,
-    "loss": 4.757549335554006,
-    "perplexidade": 116.46017109675611,
+    "nll_nats": 7066436.1669921875,
+    "loss": 4.757536902629469,
+    "perplexidade": 116.45872316523834,
     "bytes_utf8": 7899671,
-    "bpb": 1.2905270430672768
+    "bpb": 1.2905236705272973
   },
-  "tempo_treino_s": 220.33326766400342,
-  "tempo_parede_s": 374.7653886869998,
-  "tokens_por_segundo_treino": 124776.2187320908,
-  "pico_memoria_alocada_mib": 1017.14501953125,
+  "tempo_treino_s": 223.4901174360166,
+  "tempo_parede_s": 421.73712836900086,
+  "tokens_por_segundo_treino": 123013.72568686774,
+  "pico_memoria_alocada_mib": 1016.27001953125,
   "updates_ignorados_amp": 2,
   "sha256_checkpoints": {
-    "modelo.pt": "3bd40e0ca06e73518339e6f770f755829f8f7ccd26bce62c285e25c2f1819dea",
-    "modelo_melhor.pt": "72e6ead6f76a3134d544bb000e26908dd60f95987926c34eed083392499cddca"
+    "modelo.pt": "38c936e7f9c29b8c0685a12c5849a26bb763e9a0b6220be319f8e342995b0e09",
+    "modelo_melhor.pt": "a64dba04e7a6439231163b6e3a677153fc8ebb95017c13b78f36ad52849d02ea"
   }
 }

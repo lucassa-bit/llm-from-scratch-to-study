@@ -1,7 +1,7 @@
 {
   "experimento": "mla",
   "especificacao": {
-    "versao": 1,
+    "versao": 2,
     "experimento": "mla",
     "configuracao": {
       "tamanho_vocabulario": 16000,
@@ -14,6 +14,7 @@
       "tipo_modelo": "mla",
       "dimensao_latente": 64
     },
+    "checkpoint_vanilla_sha256": "73390ec0bf18f7ce12265c4fe736ab472f9eb8872c6eb7203a67c646cf48435e",
     "plano": {
       "passos": 13424,
       "tokens_por_passo": 2048,
@@ -43,7 +44,7 @@
       "epocas_equivalentes_janelas": 0.9999813769856789,
       "ordem_sha256": "ff955361c43563d5e4f55183236d46870547df8b18317663235497f656fa3d15"
     },
-    "assinatura_codigo": "f7281845049fca221b4eec2eb0de041ec37303c93db9e48ce11c4b70509c3661",
+    "assinatura_codigo": "74646901ecd9bf07bd62b3bf4898e2325c7efa90c846fb85e8e30a11c0c34d44",
     "pytorch": "2.14.1+cu130",
     "objetivo": "CE_t1"
   },
@@ -59,19 +60,19 @@
     "passo": 13424,
     "tokens": 27492352,
     "tokens_avaliados": 1578445,
-    "nll_nats": 7314006.234863281,
-    "loss": 4.633678230703814,
-    "perplexidade": 102.89182881563596,
+    "nll_nats": 7314007.937988281,
+    "loss": 4.633679309692946,
+    "perplexidade": 102.89193983486089,
     "bytes_utf8": 7899671,
-    "bpb": 1.335736706511982
+    "bpb": 1.3357370175489849
   },
-  "tempo_treino_s": 156.3627416040116,
-  "tempo_parede_s": 296.6535631979999,
-  "tokens_por_segundo_treino": 175824.187514084,
+  "tempo_treino_s": 180.95105402719128,
+  "tempo_parede_s": 338.2732302889999,
+  "tokens_por_segundo_treino": 151932.53306979223,
   "pico_memoria_alocada_mib": 599.83447265625,
   "updates_ignorados_amp": 2,
   "sha256_checkpoints": {
-    "modelo.pt": "303f11ddb646fe9e7434a29cd4b896dd40421cfd265e0e56ebbc41efcaa5318f",
-    "modelo_melhor.pt": "c3c2e7cd7643f8da33a6b0cbcaef5cae01afdb4d177d9dc548c43e5757712f7a"
+    "modelo.pt": "451af67c8bd9999fe3c3927b0f75bf97bd4d5da1cc4d02fd1ee24e68e63bbd86",
+    "modelo_melhor.pt": "23a59b704f5bc5d05f9e222b19053113952e4b778bfdc07239a5ff351731f601"
   }
 }

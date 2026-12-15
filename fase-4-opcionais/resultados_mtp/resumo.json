@@ -1,7 +1,7 @@
 {
   "experimento": "mtp",
   "especificacao": {
-    "versao": 1,
+    "versao": 2,
     "experimento": "mtp",
     "configuracao": {
       "tamanho_vocabulario": 16000,
@@ -14,6 +14,7 @@
       "tipo_modelo": "mtp",
       "dimensao_latente": 64
     },
+    "checkpoint_vanilla_sha256": "73390ec0bf18f7ce12265c4fe736ab472f9eb8872c6eb7203a67c646cf48435e",
     "plano": {
       "passos": 13424,
       "tokens_por_passo": 2048,
@@ -43,7 +44,7 @@
       "epocas_equivalentes_janelas": 0.9999813769856789,
       "ordem_sha256": "ff955361c43563d5e4f55183236d46870547df8b18317663235497f656fa3d15"
     },
-    "assinatura_codigo": "f7281845049fca221b4eec2eb0de041ec37303c93db9e48ce11c4b70509c3661",
+    "assinatura_codigo": "74646901ecd9bf07bd62b3bf4898e2325c7efa90c846fb85e8e30a11c0c34d44",
     "pytorch": "2.14.1+cu130",
     "objetivo": "media_CE_t1_t2_t3"
   },
@@ -59,19 +60,19 @@
     "passo": 13424,
     "tokens": 27492352,
     "tokens_avaliados": 1578445,
-    "nll_nats": 7457942.8291015625,
-    "loss": 4.724867086975829,
-    "perplexidade": 112.71551601831112,
+    "nll_nats": 7458013.991699219,
+    "loss": 4.724912170965234,
+    "perplexidade": 112.72059779799363,
     "bytes_utf8": 7899671,
-    "bpb": 1.36202344816363
+    "bpb": 1.3620364443917938
   },
-  "tempo_treino_s": 289.7712793140174,
-  "tempo_parede_s": 564.9133032730003,
-  "tokens_por_segundo_treino": 94876.04177019652,
-  "pico_memoria_alocada_mib": 1459.2978515625,
+  "tempo_treino_s": 296.5587669529232,
+  "tempo_parede_s": 506.5853148620008,
+  "tokens_por_segundo_treino": 92704.56672880703,
+  "pico_memoria_alocada_mib": 1154.78955078125,
   "updates_ignorados_amp": 1,
   "sha256_checkpoints": {
-    "modelo.pt": "c2fb21103177779a0b5717a743e08a690415d787e6de850abeafa47bf3267a70",
-    "modelo_melhor.pt": "dd8aacf83f9b91cc9a3e2b70e3253970af5af28886d2ce263b4397a8e117a3bc"
+    "modelo.pt": "b9c84316b194c6f78978c57f87957a4cc0b8f052e9d3564335e7b0a846f97ab0",
+    "modelo_melhor.pt": "58c4d53f79ccc77dd926930a0e05bf8876d8ea180fe5b4a1bb79d5950941c5a6"
   }
 }

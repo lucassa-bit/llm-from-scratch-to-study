@@ -1,7 +1,7 @@
 {
   "experimento": "vocab_8k",
   "especificacao": {
-    "versao": 1,
+    "versao": 2,
     "experimento": "vocab_8k",
     "configuracao": {
       "tamanho_vocabulario": 8000,
@@ -14,6 +14,7 @@
       "tipo_modelo": "denso",
       "dimensao_latente": 64
     },
+    "checkpoint_vanilla_sha256": "73390ec0bf18f7ce12265c4fe736ab472f9eb8872c6eb7203a67c646cf48435e",
     "plano": {
       "passos": 13424,
       "tokens_por_passo": 2048,
@@ -43,7 +44,7 @@
       "epocas_equivalentes_janelas": 0.9077170146226017,
       "ordem_sha256": "81914d255c0b28c922c0da74b9823a7d448ae9149243f19734e428dba9799572"
     },
-    "assinatura_codigo": "820a48bcbb4dcdc0db87a9d0a5cf38441c807fd5df9b14ca8ba5d787551d5b49",
+    "assinatura_codigo": "74646901ecd9bf07bd62b3bf4898e2325c7efa90c846fb85e8e30a11c0c34d44",
     "pytorch": "2.14.1+cu130",
     "objetivo": "CE_t1"
   },
@@ -59,19 +60,19 @@
     "passo": 13424,
     "tokens": 27492352,
     "tokens_avaliados": 1737863,
-    "nll_nats": 7501477.142578125,
-    "loss": 4.316495110706727,
-    "perplexidade": 74.92556175259308,
+    "nll_nats": 7501519.661621094,
+    "loss": 4.316519576986847,
+    "perplexidade": 74.92739492480044,
     "bytes_utf8": 7899671,
-    "bpb": 1.3699739992892581
+    "bpb": 1.3699817644243422
   },
-  "tempo_treino_s": 158.28139574698503,
-  "tempo_parede_s": 215.5372695770002,
-  "tokens_por_segundo_treino": 173692.88329973348,
-  "pico_memoria_alocada_mib": 395.05126953125,
+  "tempo_treino_s": 136.30681246010863,
+  "tempo_parede_s": 221.26412858299955,
+  "tokens_por_segundo_treino": 201694.6292251231,
+  "pico_memoria_alocada_mib": 394.77001953125,
   "updates_ignorados_amp": 2,
   "sha256_checkpoints": {
-    "modelo.pt": "45f4bec56aed6a767a4ba90915eee84d8ccb573a14f2801d34fad9204da2062f",
-    "modelo_melhor.pt": "4ca386e4c9a742a277aff4f61581ba5a1b7c0a65c9d7d5ac4bdfc2890715e95a"
+    "modelo.pt": "ebd73ede2491e2cc113a5856a85c49453b221d6a5437930719bfccaa5664d268",
+    "modelo_melhor.pt": "54f6dcfaa37c42e03311998a16b73097e5de403a1a31412430bc0e4830b72951"
   }
 }

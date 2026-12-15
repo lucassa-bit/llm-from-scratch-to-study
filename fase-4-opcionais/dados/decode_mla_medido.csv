@@ -1,3 +1,0 @@
-modelo,tokens_por_segundo_decode_mediano,prefill_tokens,decode_tokens,repeticoes_medidas,natureza
-Vanilla 16k,291.1405449956847,32,64,3,Medido na GPU; saída do notebook MLA
-MLA conjunta,255.29070642831402,32,64,3,Medido na GPU; saída do notebook MLA

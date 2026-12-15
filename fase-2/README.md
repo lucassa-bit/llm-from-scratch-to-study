@@ -1,116 +1,234 @@
-# Fase 2 — Mixture of Experts: treinos 2 e 3
+# Fase 2 — GPT com Mixture of Experts
 
-Estudo experimental de duas variantes MoE em comparação com o vanilla da fase 1. O notebook mantém as seções **Funções → Classes → Implementação**. A fase 2 corresponde ao item «Mixture of Experts (treinos 2 e 3)» da trilha de pós-graduação.
+## Objetivo e conclusões da fase
 
-## Implementação
+- **MoE-A (`treino_2_ativos`):** aproximar os parâmetros ativos por token aos do vanilla, permitindo maior capacidade total.
+- **MoE-T (`treino_3_totais`):** aproximar os parâmetros totais aos do vanilla, ativando menos parâmetros por token.
 
-O MLP/FFN de cada um dos quatro blocos foi substituído por oito especialistas. Cada token é encaminhado aos dois especialistas com maiores probabilidades do roteador. As probabilidades selecionadas são renormalizadas e ponderam a soma das saídas. O despacho processa em cada especialista somente os tokens selecionados, sem descarte por capacidade.
+**Conclusões desta rodada:** o MoE-A alcançou BPB **1,292560** e perplexidade aproximadamente **9,49% menor** que o vanilla, com menor throughput e maior pico de memória. O MoE-T alcançou BPB **1,350710**, pior que a referência. As análises de roteamento mostram associações descritivas mais fortes com categorias textuais do que com centros ou grandes áreas.
 
-Cada especialista contém duas projeções lineares com biases e GELU aproximada por tanh. O roteador é uma projeção linear sem bias, cujos logits e probabilidades são calculados em FP32 mesmo durante o treino com precisão mista. Atenção, embeddings, normalizações e conexões residuais seguem o modelo vanilla.
+## Organização dos arquivos
 
-A loss de treinamento é `loss_linguagem + 0.01 * loss_balanceamento`. Para cada bloco, a adaptação top-2 do balanceamento estilo Switch usa `E * soma(f_e * P_e)`, em que `E=8`, `f_e` é a fração dos encaminhamentos ao especialista (normalizada por tokens × 2), e `P_e` é a probabilidade média do roteador antes do top-k. A loss auxiliar final é a média entre os quatro blocos. Loss de validação, perplexidade e BPB usam somente a loss de linguagem.
+| Caminho | Conteúdo |
+|---|---|
+| `gpt_moe_fase2.ipynb` | Definições, verificações, treinos e análises |
+| `resultados_treino_2_ativos/` | Checkpoints, resumo e logs do MoE-A |
+| `resultados_treino_3_totais/` | Checkpoints, resumo e logs do MoE-T |
+| `analise_moe/comparacao_final.csv` e `.md` | Comparação com o vanilla |
+| `analise_moe/curvas_comparativas.png` | Loss de treino e validação |
+| `analise_moe/amostra_roteamento.json` | Manifesto da amostra comum |
+| `analise_moe/roteamento_*.pt` | Escolhas top-2 dos modelos na amostra |
+| `analise_moe/categorias_tokens.pt` | Rótulos heurísticos e máscara de validade |
+| `analise_moe/centros_*.csv` e `.png` | Preferências por centro |
+| `analise_moe/categorias_*.csv` e `.png` | Preferências por categoria textual |
+| `analise_moe/areas_*.csv` e `.png` | Preferências por grandes áreas |
+| `analise_moe/mapeamento_areas.csv` e `suporte_areas.csv` | Regras de agrupamento e suporte da amostra |
+| `analise_moe/regras_categorias.json` e `exemplos_categorias.json` | Regras e exemplos de anotação |
+| `analise_moe/amostras_comparativas.json` e `.txt` | Gerações dos três modelos |
 
-## Orçamento e parâmetros
+Os pesos e arquivos complementares ignorados pelo Git são distribuídos na [pasta do Google Drive](https://drive.google.com/drive/folders/1reauX7LgtiufapgeYf9qsxkKj0AQcMZj). Após baixar, preserve os caminhos relativos do projeto.
 
-| Item | Valor comum |
+## Dados, tokenizador e referência
+
+A partir da raiz do projeto, são necessários:
+
+- `data/train.txt` e `data/val.txt`, com os mesmos bytes, ordem e separadores usados na fase 1;
+- `data/train.parquet` e `data/val.parquet`, com documentos e metadados;
+- `data/tokenizer.json`, o BPE de referência com 16.000 entradas;
+- `fase-1/resultados_fase1_wsl_flash/resumo.json`;
+- `fase-1/resultados_fase1_wsl_flash/gpt_corpus.pt` e `gpt_corpus_melhor.pt`;
+- logs da fase 1 para a comparação das curvas.
+
+`data/tokens_cache_fase1.pt` é reutilizado se sua chave for compatível. O código confere assinaturas do tokenizador e dos textos antes de usar os IDs. Sem cache compatível, a implementação lê e tokeniza os textos completos.
+
+O corpus possui 20.722 documentos de treino e 1.152 de validação, distribuídos por 11 centros. O tokenizador gera 27.492.935 tokens no treino e 1.578.446 na validação. A avaliação cobre 1.578.445 alvos, e o denominador do BPB é 7.899.671 bytes UTF-8.
+
+A fase 2 herda do checkpoint vanilla a ordem das janelas, o plano e a semente. **Os pesos vanilla não inicializam os MoEs:** cada modelo é treinado do zero.
+
+## Modelo e alterações de arquitetura
+
+A alteração arquitetural é a substituição dos FFNs densos pelos especialistas. Atenção, embeddings, contexto, normalização e conexões residuais mantêm a estrutura da referência. Parâmetros ativos não equivalem a FLOPs, tempo ou consumo de memória iguais.
+
+Cada bloco utiliza oito especialistas e roteamento top-2. O roteador calcula probabilidades em FP32; os pesos dos dois selecionados são renormalizados e ponderam suas saídas. Cada especialista é um FFN com duas projeções lineares com bias e GELU.
+
+O objetivo é `loss_linguagem + 0.01 * loss_balanceamento`. A loss auxiliar é a média dos quatro blocos. Em cada bloco, o balanceamento usa `E * soma(f_e * p_media_e)`, com a fração de encaminhamentos normalizada por `tokens * top_k`. Loss, perplexidade e BPB de validação excluem essa parcela auxiliar.
+
+| Modelo | Dimensão interna por especialista | Especialistas / top-k | Desvio do alvo |
+|---|---:|---:|---:|
+| MoE-A | 510 | 8 / 2 | +0,008831% nos ativos |
+| MoE-T | 127 | 8 / 2 | −0,009252% nos totais |
+
+Os pequenos desvios decorrem das dimensões inteiras, dos biases e do roteador. A convenção de ativos inclui os parâmetros compartilhados, roteadores e especialistas selecionados.
+
+## Protocolo experimental
+
+| Item | Valor |
 |---|---:|
 | Vocabulário | 16.000 |
-| Contexto | 256 |
+| Contexto | 256 tokens |
 | Dimensão do modelo | 256 |
-| Blocos | 4 |
-| Cabeças por bloco | 4 |
+| Blocos / cabeças por bloco | 4 / 4 |
 | Dropout | 0,1 |
-| Especialistas por bloco | 8 |
-| Top-k | 2 |
 | Lote | 8 sequências |
-| Tokens por passo | 2.048 |
-| Passos | 13.424 |
-| Tokens processados por treino | 27.492.352 |
+| Tokens principais por passo | 2.048 |
+| Passos por modelo | 13.424 |
+| Tokens processados por modelo | 27.492.352 |
 | Semente | 42 |
-| Épocas | 1 |
+| Warmup | 1.342 passos |
+| LR inicial / máximo / mínimo | 3e-5 / 3e-4 / 3e-5 |
+| Gradient clipping | Norma 1,0 |
+| Weight decay | 0,1 em matrizes; zero em vetores |
+| Validação | Inicial e a cada aproximadamente 10% |
+| Checkpoint periódico | A cada 500 passos e no encerramento da sessão |
 
-O tokenizador, os hashes dos textos e a ordem das janelas foram conferidos contra o checkpoint do vanilla. Foram mantidos o mesmo cronograma de warmup/cosine e clipping de norma 1,0. O scheduler avança por lote consumido, inclusive quando o GradScaler ignora uma atualização, seguindo a convenção do vanilla.
+O scheduler avança por lote consumido, inclusive se o GradScaler ignorar uma atualização. Ambos os modelos registraram três atualizações ignoradas pelo AMP. Treino e validação usam FP16; a geração comparativa utiliza FP32 nos três modelos.
 
-| Modelo | Dimensão interna do especialista | Totais | Ativos por token |
+## Ambiente e verificações do pipeline
+
+As execuções reportadas usaram Ubuntu via WSL2, Python 3.12.3, PyTorch `2.14.1+cu130`, CUDA runtime 13.0 e NVIDIA GeForce RTX 5060 de 8 GB. Além das bibliotecas da fase 1, a leitura dos metadados utiliza `pyarrow`.
+
+No ambiente já preparado para a fase 1, confira a disponibilidade de `pyarrow` e, caso necessário, instale-o:
+
+```bash
+python -m pip install pyarrow
+```
+
+O notebook recebido define `pasta_projeto = Path("/mnt/d/llm-from-scratch")` na inicialização. Confira esse caminho ou use a detecção de raiz que tiver incorporado à sua cópia. Os caminhos finais devem resolver para `data/`, `fase-1/resultados_fase1_wsl_flash/` e `fase-2/` do mesmo projeto.
+
+A execução requer CUDA e FlashAttention. As versões completas das dependências auxiliares não foram fixadas neste pacote. O ambiente registrado descreve a execução observada, não uma validação em outras GPUs ou sistemas.
+
+### Verificações do pipeline otimizado
+
+Os dois treinos usam FP16 com GradScaler, FlashAttention via SDPA, AdamW fused e `torch.compile(fullgraph=True)`. O contexto SDPA da fase 2 exige FlashAttention; não há fallback silencioso para outro backend. A captura de shapes dinâmicos é habilitada para o despacho variável dos especialistas.
+
+Antes dos treinos, o notebook verifica:
+
+1. Forward/backward da camada MoE, contagem de encaminhamentos e gradientes do roteador.
+2. Integração no GPT e contagem real de parâmetros.
+3. Três passos artificiais com FP16, GradScaler, FlashAttention e AdamW fused.
+4. O mesmo pipeline com compilação.
+5. Correspondência entre Parquets, textos, ordem e separadores.
+6. Integridade do vanilla, cache, orçamento e permutação das janelas.
+7. Pares entrada/alvo, posição de retomada e cobertura da validação.
+
+Os testes artificiais usam instâncias separadas. O benchmark antes/depois das quatro otimizações pertence à fase 1; na fase 2, throughput e memória são registrados nos treinos completos.
+
+## Como consultar, executar e retomar
+
+Para consultar uma entrega concluída, mantenha os checkpoints em suas pastas e execute as células necessárias. `criar_execucao_moe` retoma o estado compatível existente. Se o orçamento já estiver completo, `treinar_moe` informa a conclusão e não acrescenta passos. Reexecutar análises e gerações pode substituir seus arquivos de saída; preserve o pacote congelado como registro da rodada.
+
+### Sessão curta e retomada
+
+O MoE-A foi dividido inicialmente em uma sessão de até 20 passos, seguida de recarga do checkpoint e conclusão do orçamento. Esses passos integram os 13.424, sem acrescentar uma época extra.
+
+```python
+execucao_moe = criar_execucao_moe("treino_2_ativos")
+treinar_moe(execucao_moe, limite_passos_sessao=20)
+```
+
+Após liberar a instância anterior, a retomada carrega o checkpoint e continua:
+
+```python
+execucao_moe = criar_execucao_moe("treino_2_ativos", retomar=True)
+treinar_moe(execucao_moe)
+resumo_treino_2 = finalizar_moe(execucao_moe)
+```
+
+Para o MoE-T, após liberar a instância anterior:
+
+```python
+execucao_moe = criar_execucao_moe("treino_3_totais", retomar=True)
+treinar_moe(execucao_moe)
+resumo_treino_3 = finalizar_moe(execucao_moe)
+```
+
+O checkpoint preserva modelo, otimizador, scheduler, scaler, RNGs, ordem dos dados, contadores e históricos. Configuração, dados e referência vanilla precisam ser compatíveis. Não existe proteção de retomada por assinatura do código MoE nesta versão; preserve o notebook correspondente à execução e não altere sua lógica durante uma retomada.
+
+Para uma repetição independente do zero, preserve os resultados congelados e use uma saída sem checkpoints anteriores, mantendo o protocolo. Execute um modelo por vez e libere a instância anterior antes de carregar o próximo.
+
+## Resultados de qualidade
+
+Todos os modelos abaixo utilizaram o mesmo tokenizador e orçamento. Os melhores registros dos dois MoEs ocorreram no passo final, 13.424.
+
+| Modelo | Parâmetros totais | Ativos/token | Loss | PPL | BPB |
+|---|---:|---:|---:|---:|---:|
+| Vanilla | 11.414.016 | 11.414.016 | 4,583627 | 97,8687 | 1,321309 |
+| MoE ativos | 17.700.288 | 11.415.024 | 4,483899 | 88,5794 | 1,292560 |
+| MoE totais | 11.412.960 | 9.843.192 | 4,685620 | 108,3775 | 1,350710 |
+
+O MoE-A reduziu a perplexidade em aproximadamente **9,49%** em relação ao vanilla. O MoE-T apresentou perda de qualidade nesta configuração. Uma semente por modelo não permite concluir significância estatística ou superioridade geral.
+
+### Curvas de treino e validação
+
+![Loss de treino e validação dos três modelos](analise_moe/curvas_comparativas.png)
+
+**Leitura:** a curva de treino usa a loss média acumulada de linguagem, sem a parcela auxiliar; a validação usa a mesma partição nos três modelos. O eixo horizontal mede tokens processados. As fontes são `performance.csv` e `validacao.csv` de cada modelo.
+
+## Resultados de eficiência
+
+| Modelo | Tokens/s | Pico alocado MiB | Tempo do ciclo s |
 |---|---:|---:|---:|
-| Vanilla | MLP denso: 1.024 | 11.414.016 | 11.414.016 |
-| Treino 2 — ativos aproximados | 510 | 17.700.288 | 11.415.024 |
-| Treino 3 — totais aproximados | 127 | 11.412.960 | 9.843.192 |
+| Vanilla | 158.296 | 605,25 | 311,93 |
+| MoE ativos | 58.430 | 705,75 | 753,90 |
+| MoE totais | 58.265 | 594,42 | 632,54 |
 
-A convenção de ativos inclui todos os parâmetros compartilhados — inclusive matrizes de embedding e de saída —, o roteador e os dois especialistas selecionados em cada bloco. Não é uma contagem de FLOPs. A igualdade não é exata: o treino 2 tem +1.008 parâmetros ativos (+0,008831%), e o treino 3 tem −1.056 parâmetros totais (−0,009252%) em relação ao alvo. Os desvios decorrem das dimensões inteiras, dos biases e do roteador e são reportados explicitamente.
+O tempo acumulado de treino foi 470,52 s no MoE-A e 471,85 s no MoE-T. O tempo do ciclo inclui validação e persistência, mas não representa todo o trabalho de preparação e análise. O contador é atualizado antes da gravação de cada checkpoint; o custo da última gravação não fica integralmente coberto.
 
-## Ambiente e otimizações
+Tokens/s é o total de tokens processados dividido pelo tempo de treino registrado. Os MoEs também registram contagens de roteamento durante o treino; instrumentação, compilação e retomadas limitam a interpretação dos tempos. O pico é memória GPU alocada pelo PyTorch, não a memória reservada nem a RAM do sistema.
 
-- Ubuntu 24.04 via WSL2, GPU NVIDIA RTX 5060 de 8 GB.
-- PyTorch 2.14.1+cu130; CUDA do pacote: 13.0.
-- FP16 com `torch.autocast` e `torch.amp.GradScaler`.
-- FlashAttention via `scaled_dot_product_attention`; backend Flash exclusivo nos testes e no loop MoE.
-- AdamW fused; weight decay 0,1 em matrizes e zero em vetores.
-- `torch.compile(..., fullgraph=True)`, com captura de operações de saída de tamanho dinâmico.
+Não compare estes valores com uma etapa isolada do benchmark curto da fase 1 como se fossem a mesma medição. O MoE-A teve melhor qualidade com menor throughput e maior pico que o vanilla. O MoE-T teve pico ligeiramente menor, mas pior qualidade.
 
-Os dois modelos passaram em testes de forward/backward, contagem real de parâmetros e execução conjunta das quatro otimizações. O teste de loteamento verificou a posição dos dados na retomada. Na execução do treino 2, o checkpoint recarregado no passo 60 apresentou scheduler, tokens e contagens de encaminhamento consistentes. Os checkpoints guardam modelo, otimizador, scheduler, GradScaler, RNGs, ordem das janelas, próximo passo, históricos e contagens acumuladas.
+## Análises específicas da fase
 
-## Resultados finais
+### Utilização dos especialistas ao longo do treino
 
-Valores dos resumos e logs enviados. Os melhores checkpoints dos três modelos ocorreram ao final do orçamento.
+#### MoE-A — ativos aproximados
 
-| Métrica | Vanilla | Treino 2 — MoE ativos | Treino 3 — MoE totais |
-|---|---:|---:|---:|
-| Loss de validação | 4,583599 | 4,485357 | 4,684997 |
-| Perplexidade de validação | 97,865957 | 88,708604 | 108,309932 |
-| BPB de validação | 1,321300 | 1,292981 | 1,350530 |
-| Tokens/s de treino | 137.799,57 | 63.401,75 | 55.451,25 |
-| Pico alocado — MiB | 717,29 | 767,93 | 657,92 |
-| Tempo acumulado de treino — s | 199,51 | 433,62 | 495,79 |
-| Tempo de parede do ciclo — s | 331,26 | 648,87 | 683,52 |
-| Atualizações ignoradas pelo AMP | 3 | 3 | 3 |
+![Utilização por especialista e bloco no MoE-A](resultados_treino_2_ativos/utilizacao_especialistas.png)
 
-Nesta execução, o MoE com ativos aproximados melhorou a qualidade de modelagem, com mais parâmetros totais e menor throughput. A variante com totais aproximados reduziu a memória, mas apresentou pior qualidade e menor throughput. Igualar aproximadamente os parâmetros ativos não igualou o tempo de execução. O roteamento e o despacho introduzem trabalho adicional; o presente experimento não isola o custo de cada operação.
+#### MoE-T — totais aproximados
 
-As curvas de treino usam loss de linguagem média acumulada. As curvas de validação utilizam avaliações ao longo do orçamento e mostram redução nos três modelos. Tempos de parede incluem as sessões de treino/validação e checkpoints registradas; não são o tempo total de preparação do notebook. A variante 2 teve pausas e retomadas. Compilação, retomadas e instrumentação podem afetar a comparação temporal.
+![Utilização por especialista e bloco no MoE-T](resultados_treino_3_totais/utilizacao_especialistas.png)
 
-## Utilização dos especialistas ao longo do treino
+**Leitura:** cada curva representa um especialista em um bloco, usando as frações de encaminhamentos por intervalo de registro. A referência uniforme é 12,5% dos encaminhamentos, correspondente a receber 25% dos tokens com top-2.
 
-Os CSVs registram contagens e frações dos encaminhamentos por bloco e por intervalo. O referencial uniforme é 12,5% dos encaminhamentos por especialista. Como o roteamento é top-2, isso corresponde a receber 25% dos tokens.
+Há oscilações iniciais e estabilização com cargas diferentes entre especialistas. No último intervalo, a menor participação individual ficou em aproximadamente 5,62% nos dois modelos. A entropia normalizada final por bloco variou de 0,9725 a 0,9964 no MoE-A e de 0,9762 a 0,9994 no MoE-T, calculada dos CSVs de roteamento. Essas medidas não indicam abandono no intervalo final; não excluem concentração temporária nem demonstram causalmente o efeito do balanceamento.
 
-Os gráficos mostram oscilações iniciais, seguidas de estabilização em distribuições não uniformes. Não há evidência visual de abandono persistente de especialistas após a fase inicial. Os blocos profundos apresentam diferenças de carga maiores. No acumulado, as participações variaram entre 5,24% e 20,87% no treino 2 e entre 6,07% e 18,78% no treino 3, considerando todos os blocos. Contagens acumuladas, isoladamente, não descartam períodos temporários de concentração.
+### Amostra comum para análise do roteamento
 
-## Amostra diagnóstica e captura do roteamento
+A análise utiliza **352 janelas**, 32 por centro, com **90.112 tokens de entrada**, **11 centros** e **282 documentos distintos**. As janelas são completas, nas posições originais da validação, e ficam inteiramente dentro de um documento. O manifesto é compartilhado entre os dois MoEs.
 
-Foi utilizada uma amostra fixa da validação, com semente 42: 32 janelas completas por centro, totalizando 352 janelas, 90.112 tokens de entrada e 282 documentos. As janelas preservam as posições originais e não atravessam documentos. Os mesmos tokens e contextos foram apresentados aos dois melhores checkpoints em modo de avaliação, sem dropout.
+Hooks no roteador registram o top-2 em modo de avaliação. As escolhas capturadas são conferidas contra as contagens devolvidas pelo próprio modelo. Os arquivos de roteamento e de categorias registram o hash do mesmo manifesto.
 
-Hooks nos roteadores registraram as escolhas top-2; suas contagens foram conferidas contra as saídas das camadas MoE. Os arquivos de coleta identificam os hashes do checkpoint e do manifesto da amostra.
+### Preferências por categorias textuais
 
-A razão de preferência é a participação de um especialista em um grupo dividida por sua participação geral. Uma razão de 1 é a média do especialista; 2 corresponde ao dobro. Não significa exclusividade nem mede capacidade semântica. Os gráficos saturam em 2; os valores completos estão nos CSVs.
+![Preferências por categoria textual no MoE-A](analise_moe/categorias_treino_2_ativos.png)
 
-### Centros
+![Preferências por categoria textual no MoE-T](analise_moe/categorias_treino_3_totais.png)
 
-A classificação por `sigla_centro` foi mantida. As maiores razões observadas por bloco foram discretas: até 1,36 no treino 2 (bloco 3, E7, CSTR) e 1,33 no treino 3 (bloco 3, E4, CSTR). São associações descritivas na amostra, não evidência de especialização temática forte.
+**Leitura:** os grupos são palavras funcionais, números, pontuação e citações. A razão compara a participação do especialista na categoria com sua participação geral entre os tokens válidos da amostra. Valor 1 indica a referência geral; valores maiores indicam enriquecimento relativo.
 
-### Categorias textuais
+A escala de cor vai de 0 a 2 e satura em razões maiores ou iguais a 2. Consulte os CSVs para os valores exatos: os máximos foram aproximadamente 4,47 no MoE-A e 8,82 no MoE-T. Células com a mesma cor saturada não necessariamente têm razões iguais.
 
-Dos 90.112 tokens, 88.034 têm trecho textual válido segundo as regras de anotação. Foram marcados 22.997 tokens de palavras funcionais, 1.747 contendo dígitos, 10.362 contendo pontuação e 4.213 em trechos identificados como citações.
+As categorias são heurísticas, podem se sobrepor e são atribuídas a tokens BPE. A lista de palavras funcionais é limitada; citações usam padrões autor/ano sujeitos a erros. As regras e exemplos estão nos respectivos JSONs. A análise considera suporte e exclui tokens sem trecho textual válido.
 
-As palavras funcionais usam uma lista explícita; números e pontuação usam propriedades dos caracteres; citações usam uma expressão regular para parênteses iniciados por maiúscula e contendo ano. Os critérios, exemplos e anotações foram salvos. As categorias se sobrepõem e contam tokens BPE, não palavras ou citações inteiras.
+### Preferências por centro
 
-| Categoria | Treino 2: maior razão | Treino 3: maior razão |
-|---|---|---|
-| Palavras funcionais | Bloco 3, E0: 3,04 | Bloco 3, E6: 3,26 |
-| Números | Bloco 2, E4: 5,29 | Bloco 3, E3: 11,06 |
-| Pontuação | Bloco 3, E1: 4,72 | Bloco 2, E4: 5,30 |
-| Citações | Bloco 3, E1: 5,25 | Bloco 3, E3: 3,31 |
+![Preferências por centro no MoE-A](analise_moe/centros_treino_2_ativos.png)
 
-As preferências por categoria foram mais fortes que as por centro. Isso é compatível com diferenciação funcional do roteamento. A sobreposição de citações, números e pontuação impede tratar essas associações como independentes. Não se estabelece causalidade entre a preferência de um especialista e a qualidade do modelo.
+![Preferências por centro no MoE-T](analise_moe/centros_treino_3_totais.png)
 
-### Áreas: agrupamento operacional por curso
+**Leitura:** o agrupamento usa `sigla_centro`. A razão é a participação condicional no centro dividida pela participação geral na amostra. Os maiores valores foram aproximadamente 1,34 e 1,46 para MoE-A e MoE-T, respectivamente. As associações foram mais fracas que as observadas por categoria textual.
 
-Centros multidisciplinares não receberam uma única área. O curso de cada documento foi agrupado com regras explícitas, mantendo `sigla_centro` no mapeamento exportado. O agrupamento não é uma classificação oficial da UFCG.
+Centros reúnem diferentes cursos e temas. Essa visão não deve ser interpretada como uma classificação temática exclusiva dos especialistas.
 
-- **Saúde humana:** Enfermagem, Medicina, Psicologia, Farmácia, Nutrição e Odontologia.
-- **Engenharias:** cursos cujo nome começa com «Engenharia ».
-- **Direito:** curso Direito.
-- **Humanidades:** Ciências Sociais, Ciência Política, Sociologia, História, Filosofia, Geografia, Letras, Pedagogia, Serviço Social, Educação, Educação do Campo, Educação de Jovens e Adultos, Docência do Ensino Superior, Formação Docente, Linguagem e Ensino e Relações Étnico-raciais.
-- **Outras:** demais cursos, incluindo veterinária, áreas agrárias, ciências exatas, computação e administração que não correspondam às regras acima.
+### Preferências por grandes áreas
+
+![Preferências por grande área no MoE-A](analise_moe/areas_treino_2_ativos.png)
+
+![Preferências por grande área no MoE-T](analise_moe/areas_treino_3_totais.png)
+
+O agrupamento utiliza regras explícitas sobre o curso, preservando a identificação do centro. É operacional, não uma classificação oficial da UFCG. O arquivo `mapeamento_areas.csv` permite conferir os cursos incluídos em cada grupo.
 
 | Área | Janelas | Tokens de entrada | Documentos |
 |---|---:|---:|---:|
@@ -119,73 +237,69 @@ Centros multidisciplinares não receberam uma única área. O curso de cada docu
 | Humanidades | 75 | 19.200 | 55 |
 | Outras | 117 | 29.952 | 101 |
 | Saúde humana | 62 | 15.872 | 42 |
-| **Total** | **352** | **90.112** | **282** |
 
-Os gráficos por área permanecem próximos do referencial 1 em grande parte das células, com diferenças mais visíveis nos blocos profundos. Não há evidência descritiva clara de especialização forte pelas grandes áreas nesse recorte. Isso não demonstra ausência de especialização em outras amostras ou escalas. Direito tem suporte menor (11 documentos); as áreas não estão balanceadas, e múltiplas janelas podem vir do mesmo documento. A normalização da frequência não elimina a incerteza por esse suporte desigual. O grupo Outras é heterogêneo e não representa uma área única.
+Os maiores valores de preferência por área foram aproximadamente 1,21 no MoE-A e 1,15 no MoE-T. A amostra tem suporte desigual, especialmente em Direito, e múltiplas janelas podem pertencer ao mesmo documento. As associações não demonstram especialização temática ampla; `Outras` é um grupo heterogêneo.
 
-## Geração: três prompts fixos
+## Amostras de geração
 
-Os melhores checkpoints dos três modelos foram usados com os prompts «Nos últimos anos,», «Este trabalho tem como objetivo» e «No contexto brasileiro,». Foram produzidas 18 continuações: três modelos × três prompts × geração gulosa/amostragem.
+Há **18 continuações**: três prompts × dois modos × três modelos, usando os melhores checkpoints de validação.
 
-A geração comparativa usa inferência FP32, 60 tokens novos, contexto máximo 256 e sementes fixas por prompt/modo. Na amostragem: temperatura 0,9, top-k 20, top-p 0,9. Os três modelos compartilham o protocolo. As amostras antigas do vanilla foram preservadas; as novas amostras podem diferir das antigas devido ao checkpoint/protocolo/semente explícitos.
+- `Nos últimos anos,`
+- `Este trabalho tem como objetivo`
+- `No contexto brasileiro,`
 
-Os três modelos reproduzem marcas do gênero acadêmico, mas apresentam repetição, inconsistências e perda de continuidade. O MoE ativos produz alguns trechos mais contínuos, mas também repete e mistura ideias. A melhora de perplexidade não eliminou essas limitações. As amostras são qualitativas e não comprovam factualidade ou superioridade geral de um modelo.
+A geração gulosa usa argmax. A amostragem usa temperatura 0,9, top-k 20 e top-p 0,9, com 60 novos tokens por exemplo. O JSON registra protocolo, semente e hash do checkpoint. Os três modelos usam inferência FP32 nessa comparação.
 
-## Arquivos da fase 2
+Consulte [as saídas completas em texto](analise_moe/amostras_comparativas.txt) e [o registro estruturado](analise_moe/amostras_comparativas.json). A melhora das métricas não demonstra factualidade, validade das referências ou capacidade de seguir instruções. Repetição e continuidade temática precisam ser discutidas qualitativamente.
 
-| Item | Conteúdo |
-|---|---|
-| `gpt_moe_fase2.ipynb` | Notebook com código e saídas; usar o nome real se foi salvo com outro nome |
-| `resultados_treino_2_ativos/` | `moe.pt`, `moe_melhor.pt`, `resumo.json`, CSVs e gráfico de utilização |
-| `resultados_treino_3_totais/` | Mesmos artefatos para o treino 3 |
-| `analise_moe/comparacao_final.csv` e `.md` | Tabela comparativa |
-| `analise_moe/curvas_comparativas.png` | Curvas de treino e validação |
-| `analise_moe/amostras_comparativas.json` e `.txt` | Gerações dos três modelos |
-| `analise_moe/amostra_roteamento.json` | Manifesto da seleção fixa |
-| `analise_moe/roteamento_*.pt` | Escolhas top-2 dos dois modelos |
-| `analise_moe/centros_*.csv` e `.png` | Análises por centro |
-| `analise_moe/categorias_*.csv` e `.png` | Análises por categoria |
-| `analise_moe/categorias_tokens.pt` | Anotações dos tokens |
-| `analise_moe/regras_categorias.json` e `exemplos_categorias.json` | Regras e exemplos |
-| `analise_moe/mapeamento_areas.csv` | Cursos, centros e áreas atribuídas |
-| `analise_moe/suporte_areas.csv` | Suporte por área |
-| `analise_moe/areas_*.csv` e `.png` | Análises por área |
+## Integridade e checkpoints
 
-Os nomes com `*` correspondem aos sufixos `treino_2_ativos` e `treino_3_totais`. Preserve todos os arquivos, não apenas os gráficos.
+Os quatro checkpoints enviados foram verificados por SHA-256 e conferem com seus resumos. Ambos os experimentos registram a mesma referência vanilla congelada. Os CSVs de treino, validação e roteamento foram conferidos quanto à conclusão e à consistência com os resumos.
 
-## Consulta e reprodução
-
-Abra o notebook no VS Code conectado ao WSL, kernel **LLM - WSL CUDA**. O ambiente requer PyTorch, tokenizers, pyarrow, numpy, matplotlib e ipykernel. Use o tokenizador e os dados originais em `data` na raiz do projeto. O notebook aponta para a pasta real dos resultados vanilla por `pasta_vanilla`.
-
-Na cópia de consulta, mantenha `EXECUTAR_TREINOS = False` e condicione a esse controle **todas** as chamadas de `treinar_moe`, incluindo as sessões curtas de 20 passos. Apenas declarar a variável não desativa chamadas existentes. Não altere as definições das funções.
-
-As funções finais utilizadas são `comparar_resultados_finais`, `plotar_curvas_finais`, `gerar_amostras_finais` e `analisar_areas_finais`. A tabela e as curvas leem os logs; as gerações e as análises leem os melhores checkpoints. Nenhuma exige novo treinamento. Os gráficos e as tabelas podem ser regenerados sem modificar os checkpoints.
-
-Este README descreve o notebook atual. A interface de reprodução com um comando por experimento e o `evaluate.py` para o teste são pendências de empacotamento do projeto completo; não se afirma que já estejam implementados nesta pasta.
-
-## Hashes registrados
-
-Os hashes abaixo foram extraídos dos resumos enviados. A execução da tabela comparativa conferiu os arquivos contra esses hashes; as funções de coleta e geração também verificam o melhor checkpoint antes de carregar.
-
-| Modelo | Checkpoint | SHA-256 |
+| Modelo | Caminho relativo a `fase-2/` | SHA-256 |
 |---|---|---|
-| Vanilla | `gpt_corpus.pt` | `0d3cf770df8388343d10ef1299f6c25cb99071a7c02b13e04bb2aa1b8603cc0c` |
-| Vanilla | `gpt_corpus_melhor.pt` | `c2e9fc93e007594ba53a073e43b13b38b53d7efd1e774538b5417bb6ea03ed67` |
-| MoE ativos | `moe.pt` | `86d6ec2f5434da042f2ca2f7952bc79ca441fb09f84cde48e65d9ac869ed869c` |
-| MoE ativos | `moe_melhor.pt` | `137beb6ffe2f58c2cb207439b9a93b59675a1e498d3a3a9602ad34b6ae8cad14` |
-| MoE totais | `moe.pt` | `4b38339953af4901aa19eb9b52fb0c6ff1426d191d376dfccbcdd6643c1a5c09` |
-| MoE totais | `moe_melhor.pt` | `4a3d4e9789307b1cc8078378c75a8b89d88994ffa5ed3f40e1f5891823859762` |
+| MoE-A | `resultados_treino_2_ativos/moe.pt` | `1504454d398c9fb56144e8181ad1ad464ad074202f2eb49880dcffc97589e556` |
+| MoE-A | `resultados_treino_2_ativos/moe_melhor.pt` | `e3c4307d6adf82182e0e36bb5c20920b8e4d41d7abffb27790e02e3d14505d23` |
+| MoE-T | `resultados_treino_3_totais/moe.pt` | `64ae2b478b1ed9d2062af0446d8c6f2ea64377322b5f06910677342c35c62b6a` |
+| MoE-T | `resultados_treino_3_totais/moe_melhor.pt` | `12d725cd755176437f527dbe5763068bed6e0d445b94309e57def67a68fb6303` |
+
+A referência vanilla final, em `fase-1/resultados_fase1_wsl_flash/gpt_corpus.pt`, tem hash:
+
+```text
+73390ec0bf18f7ce12265c4fe736ab472f9eb8872c6eb7203a67c646cf48435e
+```
+
+O melhor vanilla, usado nas gerações comparativas, tem hash:
+
+```text
+0b927a4084ead457c25d142710cf30c52f735af0be0e14e3021e1259b73db539
+```
+
+Para conferir um MoE baixado, execute a partir de `fase-2/`:
+
+```powershell
+Get-FileHash -Algorithm SHA256 -LiteralPath "resultados_treino_2_ativos/moe_melhor.pt"
+```
+
+No Ubuntu/WSL:
+
+```bash
+sha256sum resultados_treino_2_ativos/moe_melhor.pt
+```
+
+Compare os 64 caracteres, desconsiderando maiúsculas/minúsculas. Preserve este notebook, os quatro checkpoints, os resumos e logs como registro conjunto da rodada. Os hashes não substituem o registro da versão do código.
 
 ## Limitações e situação da entrega
 
-Há uma execução por configuração, sem estimativa da variabilidade entre sementes. Não se alega significância estatística. A escala, o corpus de introduções e o orçamento de uma época limitam a generalização. O estudo combina métricas, curvas e análises descritivas; resultados negativos são preservados.
+Os resultados se restringem a uma semente, escala pequena, contexto de 256 tokens e corpus acadêmico específico. As adaptações do balanceamento para top-2 e a contagem de ativos estão explicitadas; não se pressupõem custos computacionais iguais. As análises de especialistas são descritivas, com categorias heurísticas e dependência entre janelas de um mesmo documento.
 
-Os treinos e as análises de MoE desta fase foram executados e suas saídas foram conferidas na conversa. Para arquivamento, salvar o notebook final com as saídas sem erros, incluir este README e conservar as pastas de resultados e análise. A conferência integral do notebook final depende de seu envio atualizado.
+**Situação:** os dois MoEs e suas análises estão concluídos. A fase 3 registra a comparação RMSNorm + SwiGLU com o mesmo vanilla; a fase 4 reúne os quatro opcionais também concluídos. Não é necessário repetir estes treinos.
 
-O trabalho completo ainda inclui o treino 4, o artigo SBC, a apresentação/oral, a interface de reprodução e `evaluate.py`. A avaliação de teste é feita somente após liberação pelo professor, nos checkpoints com hashes registrados.
+O fechamento geral inclui o README principal, artigo, distribuição atualizada dos pesos, avaliador `evaluate.py` e reprodução por comando. O teste reservado permanece pendente de liberação e deve ser aplicado aos checkpoints registrados, sem retreino ou seleção pelo teste.
 
 ## Referências
 
-- Fedus, Zoph e Shazeer. *Switch Transformers: Scaling to Trillion Parameter Models with Simple and Efficient Sparsity*. https://arxiv.org/abs/2101.03961 — o balanceamento deste trabalho é uma adaptação top-2, não uma reprodução literal do roteamento top-1 do Switch.
-- Qwen Team. *Qwen3: Think Deeper, Act Faster*. https://qwenlm.github.io/blog/qwen3/ — referência para distinguir parâmetros totais e ativos em modelos densos e MoE; não foi reproduzida integralmente a arquitetura Qwen3.
-- Sebastian Raschka. *Build a Large Language Model (From Scratch)* e material bônus de desempenho indicado no enunciado.
+- Sebastian Raschka. *Build a Large Language Model (From Scratch)* — [código e materiais](https://github.com/rasbt/LLMs-from-scratch).
+- Fedus et al. *Switch Transformers* — [artigo](https://arxiv.org/abs/2101.03961).
+- Qwen Team. *Qwen3 Technical Report* — [artigo](https://arxiv.org/abs/2505.09388).
+- Enunciado da Atividade 1: configuração base, orçamento, métricas e requisitos da trilha de pós-graduação.
