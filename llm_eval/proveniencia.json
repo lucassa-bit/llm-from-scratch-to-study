@@ -1,0 +1,58 @@
+{
+  "AtencaoMultiplasCabecasVetorizada": {
+    "fase": 1,
+    "sha256_fonte": "750a9e73c0b4fd96424b6cdf3b353a9159f775d0a0ef6d4a74f7b3297a96cdce"
+  },
+  "LayerNorm": {
+    "fase": 1,
+    "sha256_fonte": "b1e1e85a6c403d3fdd8d05f57dca16781195977cb31a1d51272f146eca8572ab"
+  },
+  "MLP": {
+    "fase": 1,
+    "sha256_fonte": "921df4073ea511aa16df3e54d117bd3ffc772296da396c857805927c19da66d8"
+  },
+  "BlocoTransformer": {
+    "fase": 1,
+    "sha256_fonte": "10c07ae97f788da164f9549027b23d7eaf51a357eb37c34e1e665d6de6db3007"
+  },
+  "GptPequeno": {
+    "fase": 1,
+    "sha256_fonte": "70db0304313c374fe421454a5b6b6b3150925785706cf3c9d21273e0a26f53ca"
+  },
+  "DatasetTokens": {
+    "fase": 1,
+    "sha256_fonte": "c4aba1ddc573a5c5517df71ebd9bf7589f194945c0baa9979ea94885ef52f2fb"
+  },
+  "Especialista": {
+    "fase": 2,
+    "sha256_fonte": "229762337fef5f2aabbf611997bf30448fc95e709ccbd747ff9ac6941d087eb8"
+  },
+  "CamadaMoE": {
+    "fase": 2,
+    "sha256_fonte": "a2f6e50d167f899b4b93c93852a9f6c68111e76d5899288a9b0efe5f17a3ad03"
+  },
+  "GptMoE": {
+    "fase": 2,
+    "sha256_fonte": "621fbf755ce235895c11e1142ce9709da0c5373da3f69924fb343134a913b6fa"
+  },
+  "RMSNorm": {
+    "fase": 3,
+    "sha256_fonte": "57659a2a96f8c29fb2b8fd0ea8a390faf4bfeb75b380466d744538423925f924"
+  },
+  "MLPSwiGLU": {
+    "fase": 3,
+    "sha256_fonte": "d350203010dc8f95ffdfbb6ed3b03d4706b61772436e6d28935f133a65b128f2"
+  },
+  "GptRmsNormSwiGLU": {
+    "fase": 3,
+    "sha256_fonte": "22569e5aec7464c35c3a8299bc97f8f69c1740013ca829916d7ce8ab16cb1e70"
+  },
+  "AtencaoLatente": {
+    "fase": 4,
+    "sha256_fonte": "0fd6324a924c1644bd77a1a7e01c2424f126bd9b7020e5562af4d7ffd4a25b96"
+  },
+  "GptOpcional": {
+    "fase": 4,
+    "sha256_fonte": "e97b30c5571851a72c12cdd63fd050ca9281d5806c5b3bacc60a29d0a9c464c2"
+  }
+}

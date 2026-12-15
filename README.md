@@ -4,7 +4,7 @@ Implementação e avaliação de um GPT reduzido treinado do zero sobre um corpu
 
 O projeto compara um modelo vanilla, duas configurações Mixture of Experts (MoE), uma variante com RMSNorm + SwiGLU e quatro extensões opcionais: MLA, MTP e vocabulários BPE de 8k e 32k. A configuração base tem quatro blocos, dimensão 256 e contexto de 256 tokens. Não utiliza pesos pré-treinados e não corresponde ao GPT-2 de 124 milhões de parâmetros.
 
-**Situação da série:** os oito treinos foram concluídos, com **27.492.352 tokens principais por modelo**. O benchmark das quatro otimizações foi realizado na fase 1. Os resultados abaixo são de validação; o teste reservado ainda não foi avaliado.
+**Situação da série:** os oito treinos foram concluídos, com **27.492.352 tokens principais por modelo**. O benchmark das quatro otimizações foi realizado na fase 1. O avaliador independente também foi conferido nos oito checkpoints em CUDA, com todas as referências aprovadas. Os resultados abaixo são de validação; o teste reservado ainda não foi avaliado.
 
 ## Acesso rápido
 
@@ -44,7 +44,7 @@ Esses achados descrevem uma semente, um corpus e uma configuração pequena. Nã
 | [`requirements-evaluate.txt`](requirements-evaluate.txt) | Dependência auxiliar do avaliador; PyTorch instalado separadamente |
 | [`tests/test_evaluate.py`](tests/test_evaluate.py) | Testes com modelos pequenos e dados temporários |
 | [`VALIDACAO_AVALIADOR.md`](VALIDACAO_AVALIADOR.md) | Verificações realizadas e limites da validação local |
-| `avaliacoes/` | Saídas novas da avaliação, separadas dos resultados congelados |
+| [`avaliacoes/val_20261215T080824_084156Z/`](avaliacoes/val_20261215T080824_084156Z/resultados.json) | Conferência completa dos oito modelos em CUDA, com JSON e CSV versionáveis |
 
 Cada fase possui um README com o mesmo conjunto de tópicos: objetivos e conclusões, arquivos, dados, arquitetura, protocolo, ambiente, execução, qualidade, eficiência, análises específicas, gerações, integridade, limitações e referências.
 
@@ -271,7 +271,20 @@ python evaluate.py --all --split val --device cuda --check-reference
 
 Os oito melhores checkpoints são avaliados **sequencialmente**, com liberação do modelo entre avaliações. O script não inicia treino. São verificadas as assinaturas dos checkpoints, tokenizadores e do texto completo de validação. `--check-reference` compara o BPB recalculado com `validacao_melhor` do resumo, usando tolerância absoluta padrão de **0,0001 BPB**. Diferenças fora da tolerância são registradas e fazem o comando retornar erro; não alteram nem substituem o resultado congelado.
 
-A conferência completa deste comando no corpus oficial e na GPU do projeto ainda deve ser executada no ambiente da série. Os testes locais do avaliador são descritos em [VALIDACAO_AVALIADOR.md](VALIDACAO_AVALIADOR.md).
+**Conferência CUDA concluída em 15/12/2026:** oito melhores checkpoints avaliados, nenhum erro e todas as referências aprovadas. A maior diferença absoluta foi **0,000001114 BPB**, abaixo da tolerância de **0,0001 BPB**.
+
+| Modelo | BPB congelado | BPB reavaliado | Diferença absoluta | Conferência |
+|---|---:|---:|---:|---|
+| Vanilla 16k | 1,321308591 | 1,321308591 | 0,000000000 | Aprovada |
+| MoE-A | 1,292560291 | 1,292561405 | 0,000001114 | Aprovada |
+| MoE-T | 1,350709846 | 1,350710942 | 0,000001096 | Aprovada |
+| RMSNorm + SwiGLU | 1,318002534 | 1,318002534 | 0,000000000 | Aprovada |
+| MLA | 1,335737018 | 1,335736705 | 0,000000312 | Aprovada |
+| MTP | 1,362036444 | 1,362036140 | 0,000000304 | Aprovada |
+| BPE 8k | 1,369981764 | 1,369982060 | 0,000000296 | Aprovada |
+| BPE 32k | 1,290523671 | 1,290523468 | 0,000000202 | Aprovada |
+
+Evidências: [resultados completos em JSON](avaliacoes/val_20261215T080824_084156Z/resultados.json) e [tabela em CSV](avaliacoes/val_20261215T080824_084156Z/resultados.csv). O ambiente registrado usa CUDA, FP16, FlashAttention, PyTorch `2.14.1+cu130` e tokenizers `0.23.3`. Detalhes em [VALIDACAO_AVALIADOR.md](VALIDACAO_AVALIADOR.md). As tabelas principais preservam as métricas congeladas dos resumos; esta tabela documenta a reavaliação independente.
 
 ### Avaliar apenas um modelo
 
@@ -427,8 +440,8 @@ Compare os 64 caracteres com o valor esperado, desconsiderando maiúsculas/minú
 | READMEs das fases | Padronizados |
 | Artigo e apresentação | Alinhar aos resultados finais desta série |
 | Distribuição no GitHub e Drive | Conferir publicação dos arquivos e pesos atualizados |
-| `evaluate.py` e avaliação por comando | Implementados; testes CPU concluídos |
-| Conferência completa do avaliador com validação oficial em CUDA | Executar `python evaluate.py --all --split val --device cuda --check-reference` |
+| `evaluate.py` e avaliação por comando | Implementados; 14 testes CPU e conferência dos oito checkpoints em CUDA concluídos |
+| Conferência completa do avaliador com validação oficial em CUDA | Concluída: oito referências aprovadas; nenhum erro |
 | Treino por comando | Treinos disponíveis nos notebooks; CLI de treino ainda não implementada |
 | Teste reservado | Aguardar liberação e avaliar checkpoints registrados |
 

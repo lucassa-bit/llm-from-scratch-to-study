@@ -108,6 +108,23 @@ Os testes de componentes verificam causalidade, shapes e alvos/cache aplicáveis
 
 ## Como consultar, executar e retomar
 
+### Avaliação independente pelo terminal
+
+O avaliador da raiz foi conferido na validação completa em CUDA/FP16/FlashAttention. Todas as configurações desta fase passaram na comparação com os resumos, dentro da tolerância absoluta de `1e-4` BPB, sem retreino.
+
+Execute a partir da raiz do projeto:
+
+```bash
+python evaluate.py --model mla --split val --device cuda --check-reference
+python evaluate.py --model mtp --split val --device cuda --check-reference
+python evaluate.py --model vocab-8k --split val --device cuda --check-reference
+python evaluate.py --model vocab-32k --split val --device cuda --check-reference
+```
+
+A avaliação usa o tokenizador correspondente a cada checkpoint. O teste reservado permanece separado e não foi avaliado.
+
+Consulte a [conferência geral](../VALIDACAO_AVALIADOR.md) e as [evidências em JSON](../avaliacoes/val_20261215T080824_084156Z/resultados.json). Os valores das tabelas desta fase continuam sendo os resumos congelados.
+
 Coloque os quatro notebooks na pasta `fase-4-opcionais/` e preserve os nomes da tabela de organização. A inicialização localiza o arquivo, os dados e a referência vanilla; `PASTA_VANILLA_MANUAL` permite apontar diretamente para o baseline quando necessário.
 
 ### Consultar a rodada concluída
@@ -146,7 +163,7 @@ PASSOS_NESTA_SESSAO = None
 
 O checkpoint guarda modelo, otimizador, scheduler, GradScaler, RNGs, ordem das janelas, contadores e históricos. A especificação confere experimento, configuração, dados, tokenizador, exposição, assinatura de código e referência vanilla. Um orçamento já completo não recebe novos passos.
 
-Uma alteração de funções assinadas pode tornar o checkpoint incompatível. Para novos experimentos, use outra saída ou cópia isolada, sem remover as verificações. A interface de reprodução por um único comando e o avaliador geral `evaluate.py` permanecem no fechamento da entrega.
+Uma alteração de funções assinadas pode tornar o checkpoint incompatível. Para novos experimentos, use outra saída ou cópia isolada, sem remover as verificações. A avaliação por comando está disponível em `evaluate.py`, na raiz, e sua conferência em CUDA foi aprovada. Treino e retomada continuam nos notebooks.
 
 ## Resultados de qualidade
 
@@ -310,7 +327,7 @@ Compare os 64 caracteres, desconsiderando maiúsculas/minúsculas. Para avaliaç
 
 Os resultados têm uma semente, escala pequena e corpus acadêmico específico. MLA e MTP são adaptações explicitadas, não reproduções completas das arquiteturas de referência. Ativos, FLOPs, supervisão, exposição a bytes e custo de execução não foram igualados em todas as extensões. As diferenças pequenas não sustentam significância estatística ou superioridade geral.
 
-Com esta fase, a nova série contém os quatro treinos obrigatórios e quatro opcionais concluídos. Não é necessário repetir os treinos com base na conferência dos arquivos. O README geral, o artigo e a pasta de distribuição devem ser atualizados para esta série de resultados e hashes.
+Com esta fase, a nova série contém os quatro treinos obrigatórios e quatro opcionais concluídos. Não é necessário repetir os treinos com base na conferência dos arquivos. O README geral já registra esta série e a conferência do avaliador. O artigo, a apresentação e a distribuição dos pesos devem permanecer alinhados aos resultados e hashes congelados.
 
 O teste reservado ainda não foi avaliado. Quando liberado, deverá ser executado nos checkpoints previamente registrados, sem retreino ou seleção pelo teste, com inclusão do BPB no prazo previsto pela atividade.
 

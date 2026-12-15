@@ -1,0 +1,50 @@
+{
+  "resultados": [
+    {
+      "tokens_avaliados": 1578445,
+      "nll_nats": 7235002.073862553,
+      "loss": 4.583626337225911,
+      "perplexidade": 97.86865623339457,
+      "tempo_avaliacao_s": 5.677756500001124,
+      "modelo": "vanilla",
+      "arquitetura": "vanilla",
+      "split": "val",
+      "checkpoint": "D:\\llm-from-scratch\\fase-1\\resultados_fase1_wsl_flash\\gpt_corpus_melhor.pt",
+      "checkpoint_sha256": "0b927a4084ead457c25d142710cf30c52f735af0be0e14e3021e1259b73db539",
+      "tokenizador": "D:\\llm-from-scratch\\data\\tokenizer.json",
+      "tokenizador_sha256": "37c5e992abbbd79d3aa320207b90a41bb3d8f7aeee74d434e5255a9ced8ba7d2",
+      "dados": "D:\\llm-from-scratch\\data\\val.txt",
+      "dados_sha256": "2e279e918acee2790903a1c9a30ba862713a9fe624cd2fe330bd2d78bfb749af",
+      "bytes_utf8": 7899671,
+      "bpb": 1.321308395347461,
+      "parametros_totais": 11414016,
+      "contexto": 256,
+      "tamanho_lote": 8,
+      "precisao": "fp16",
+      "backend": "math",
+      "dispositivo": "cuda",
+      "tokenizacao": "documents",
+      "reducao_nll": "mean",
+      "pytorch": "2.11.0+cu128",
+      "tokenizers": "0.23.3",
+      "configuracao": {
+        "tamanho_vocabulario": 16000,
+        "tamanho_contexto": 256,
+        "dimensao": 256,
+        "qtd_cabecas": 4,
+        "qtd_blocos": 4,
+        "dropout": 0.1,
+        "usar_sdpa": true
+      },
+      "avaliado_em_utc": "2026-12-15T08:07:34.230106+00:00",
+      "referencia_validacao": {
+        "loss": 4.583627016285018,
+        "perplexidade": 97.86872269201942,
+        "bpb": 1.3213085910978195
+      },
+      "delta_bpb_referencia": -1.9575035858920842e-07,
+      "confere_referencia": true
+    }
+  ],
+  "erros": []
+}

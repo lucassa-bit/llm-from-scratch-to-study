@@ -115,6 +115,21 @@ Os testes artificiais usam instâncias separadas. O benchmark antes/depois das q
 
 ## Como consultar, executar e retomar
 
+### Avaliação independente pelo terminal
+
+O avaliador da raiz foi conferido na validação completa em CUDA/FP16/FlashAttention. Todas as configurações desta fase passaram na comparação com os resumos, dentro da tolerância absoluta de `1e-4` BPB, sem retreino.
+
+Execute a partir da raiz do projeto:
+
+```bash
+python evaluate.py --model moe-ativos --split val --device cuda --check-reference
+python evaluate.py --model moe-totais --split val --device cuda --check-reference
+```
+
+A avaliação usa o tokenizador correspondente a cada checkpoint. O teste reservado permanece separado e não foi avaliado.
+
+Consulte a [conferência geral](../VALIDACAO_AVALIADOR.md) e as [evidências em JSON](../avaliacoes/val_20261215T080824_084156Z/resultados.json). Os valores das tabelas desta fase continuam sendo os resumos congelados.
+
 Para consultar uma entrega concluída, mantenha os checkpoints em suas pastas e execute as células necessárias. `criar_execucao_moe` retoma o estado compatível existente. Se o orçamento já estiver completo, `treinar_moe` informa a conclusão e não acrescenta passos. Reexecutar análises e gerações pode substituir seus arquivos de saída; preserve o pacote congelado como registro da rodada.
 
 ### Sessão curta e retomada
@@ -295,7 +310,7 @@ Os resultados se restringem a uma semente, escala pequena, contexto de 256 token
 
 **Situação:** os dois MoEs e suas análises estão concluídos. A fase 3 registra a comparação RMSNorm + SwiGLU com o mesmo vanilla; a fase 4 reúne os quatro opcionais também concluídos. Não é necessário repetir estes treinos.
 
-O fechamento geral inclui o README principal, artigo, distribuição atualizada dos pesos, avaliador `evaluate.py` e reprodução por comando. O teste reservado permanece pendente de liberação e deve ser aplicado aos checkpoints registrados, sem retreino ou seleção pelo teste.
+O avaliador `evaluate.py` está implementado e sua conferência em CUDA foi aprovada. O fechamento geral ainda inclui o alinhamento do artigo e da apresentação e a conferência da distribuição dos pesos; o treino continua disponível nos notebooks. O teste reservado permanece pendente de liberação e deve ser aplicado aos checkpoints registrados, sem retreino ou seleção pelo teste.
 
 ## Referências
 

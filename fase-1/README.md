@@ -107,6 +107,20 @@ Essa verificação usa o modelo sem `torch.compile`. O benchmark seguinte regist
 
 ## Como consultar, executar e retomar
 
+### Avaliação independente pelo terminal
+
+O avaliador da raiz foi conferido na validação completa em CUDA/FP16/FlashAttention. Todas as configurações desta fase passaram na comparação com os resumos, dentro da tolerância absoluta de `1e-4` BPB, sem retreino.
+
+Execute a partir da raiz do projeto:
+
+```bash
+python evaluate.py --model vanilla --split val --device cuda --check-reference
+```
+
+A avaliação usa o tokenizador correspondente a cada checkpoint. O teste reservado permanece separado e não foi avaliado.
+
+Consulte a [conferência geral](../VALIDACAO_AVALIADOR.md) e as [evidências em JSON](../avaliacoes/val_20261215T080824_084156Z/resultados.json). Os valores das tabelas desta fase continuam sendo os resumos congelados.
+
 ### Preparar o ambiente
 
 Se necessário, instale o Ubuntu pelo PowerShell como administrador e conclua a criação do usuário Linux:
@@ -278,7 +292,7 @@ Os resultados se restringem a uma semente, modelo pequeno, contexto 256 e corpus
 
 Esta rodada é a referência para comparar os dois MoEs da nova série. Preserve corpus, tokenizador 16k, contexto, lote, orçamento, semente e cronograma de learning rate. Os MoEs são inicializados do zero; o checkpoint vanilla serve para avaliação e comparação, não para inicializar seus especialistas. Em uma repetição independente, comece cada nova execução em uma pasta sem checkpoints de rodadas anteriores e preserve os resultados antigos separadamente.
 
-O fechamento geral inclui o README principal, artigo, distribuição atualizada dos pesos, avaliador `evaluate.py` e reprodução por comando. O teste reservado será avaliado quando liberado, usando os checkpoints registrados, sem retreino ou seleção pelo teste.
+O avaliador `evaluate.py` está implementado e sua conferência em CUDA foi aprovada. O fechamento geral ainda inclui o alinhamento do artigo e da apresentação e a conferência da distribuição dos pesos; o treino continua disponível nos notebooks. O teste reservado será avaliado quando liberado, usando os checkpoints registrados, sem retreino ou seleção pelo teste.
 
 ## Referências
 

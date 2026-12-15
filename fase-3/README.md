@@ -120,6 +120,20 @@ O notebook permite um benchmark adicional da variante com `EXECUTAR_BENCHMARK=Tr
 
 ## Como consultar, executar e retomar
 
+### Avaliação independente pelo terminal
+
+O avaliador da raiz foi conferido na validação completa em CUDA/FP16/FlashAttention. Todas as configurações desta fase passaram na comparação com os resumos, dentro da tolerância absoluta de `1e-4` BPB, sem retreino.
+
+Execute a partir da raiz do projeto:
+
+```bash
+python evaluate.py --model rmsnorm-swiglu --split val --device cuda --check-reference
+```
+
+A avaliação usa o tokenizador correspondente a cada checkpoint. O teste reservado permanece separado e não foi avaliado.
+
+Consulte a [conferência geral](../VALIDACAO_AVALIADOR.md) e as [evidências em JSON](../avaliacoes/val_20261215T080824_084156Z/resultados.json). Os valores das tabelas desta fase continuam sendo os resumos congelados.
+
 Salve o notebook com o nome exato `gpt_rmsnorm_swiglu_fase3.ipynb`, pois o código utiliza esse caminho na assinatura. Confira a localização da fase, dos dados e da pasta vanilla na inicialização. `PASTA_VANILLA_MANUAL` permite apontar para a referência quando ela não for encontrada automaticamente.
 
 ### Consultar os resultados concluídos
@@ -261,7 +275,7 @@ Uma semente não permite medir variabilidade ou significância. Os achados são 
 
 **Situação:** a nova série contém os quatro treinos obrigatórios concluídos: vanilla, MoE-A, MoE-T e RMSNorm + SwiGLU. Os quatro experimentos opcionais da fase 4 também foram concluídos. O README geral, o artigo e a distribuição de pesos devem refletir os números e hashes desta série.
 
-A reprodução por comando, o script geral `evaluate.py` e a apresentação pertencem ao fechamento da entrega. O conjunto de teste não foi avaliado; após sua liberação, os checkpoints registrados devem ser avaliados sem retreino ou seleção pelo teste, com inclusão do BPB no prazo da atividade.
+O avaliador `evaluate.py` está implementado e conferido em CUDA. O alinhamento do artigo e da apresentação e uma eventual interface de treino por comando permanecem no fechamento da entrega. O conjunto de teste não foi avaliado; após sua liberação, os checkpoints registrados devem ser avaliados sem retreino ou seleção pelo teste, com inclusão do BPB no prazo da atividade.
 
 ## Referências
 
