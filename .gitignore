@@ -426,3 +426,5 @@ data/train.txt
 data/val.txt
 data/test.txt
 data/*.parquet
+# Saídas padrão do train.py
+/execucoes/

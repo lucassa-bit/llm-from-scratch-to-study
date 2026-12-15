@@ -82,11 +82,30 @@ As pequenas diferenças observadas são compatíveis com diferenças numéricas 
 
 A pasta `avaliacoes/val_20261215T080824_084156Z/` é o registro da avaliação completa. O arquivo enviado também continha uma avaliação anterior apenas do vanilla no Windows, com backend matemático; esse registro não é a evidência dos oito modelos e não integra esta atualização.
 
+## Verificação do `train.py`
+
+`tests/test_train.py` tem **24 testes**. Somados aos 14 do avaliador, os 38 foram aprovados em Windows, com Python 3.12.10, PyTorch `2.11.0+cu128` (CUDA disponível, sem FlashAttention compilado) e tokenizers `0.23.3`.
+
+- **Fidelidade:** cada definição dos sete notebooks é comparada, por AST, com a versão usada pelo fluxo correspondente em `llm_train/` ou `llm_eval/models.py`. São aceitos apenas a troca das globais da célula por `ctx`, a variável `c`/`config` de `WarmupCosine` e o texto de uma mensagem em `ciclo_epoca` da fase 3. As adaptações reais (`criar_execucao_moe`, `plotar_utilizacao_moe` e `comparar_opcionais`) e as definições fora do treino (benchmarks, verificações sintéticas e análises) estão listadas no teste; qualquer outra diferença o reprova.
+- **Seleção:** os oito nomes acionam somente o fluxo e o módulo esperados. Os oito experimentos são treinados em miniatura e produzem a arquitetura e os artefatos da sua fase.
+- **Retomada:** em cada um dos oito fluxos, uma execução interrompida em sessões de 3 e 4 passos e depois retomada resulta em checkpoints final e melhor idênticos aos da execução contínua. Isso cobre pesos, otimizador, scheduler, scaler, RNGs, ordem, validações e históricos, sem considerar tempos e memória. As gerações também coincidem.
+- **Orçamento e sessão:** `--max-steps-session` preserva plano, scheduler e orçamento. Com o orçamento completo, a retomada termina sem gravar nada, conferido por tamanho, mtime e SHA-256 de cada arquivo.
+- **Proteção:** pastas ocupadas e oficiais são recusadas sem alteração. A retomada é recusada para checkpoints de notebook, de outro código ou com dados ou configuração diferentes. Comandos recusados não gravam `sessoes_comando.csv`.
+- **Checkpoints oficiais:** os oito existentes nos três formatos são reconhecidos como completos e originados dos notebooks. Nenhum byte é alterado.
+- **Avaliador:** `evaluate.py --check-reference` aprova os melhores checkpoints produzidos nos oito fluxos.
+- **`--dry-run`:** nos oito experimentos, na raiz sintética e no projeto real, não cria nem altera arquivos.
+- **Dados alterados:** depois de alterar `train.txt`, `val.txt` ou `tokenizer.json`, o `--dry-run` das sete variantes (incluindo os dois MoE) aponta a divergência e retorna 1. A retomada do vanilla e dos MoE é recusada sem alterar a pasta.
+- **Versão do PyTorch:** os checkpoints do vanilla, do MoE e da fase 4 registram a versão. Uma versão diferente na retomada é recusada como diferença de ambiente.
+
+Os treinos em miniatura usam CPU, dimensão 64, dois blocos, lote 2, contexto 256 e um corpus sintético de cerca de 14 passos. Em CPU, os testes substituem `torch.compile`, o contexto FlashAttention do MoE, a medição de cache da MLA (exclusiva de CUDA) e a formatação do pico de memória CUDA na tabela da fase 3. A interface oficial continua recusando treinos sem CUDA e FlashAttention.
+
+**Não verificado nesta máquina:** treino em CUDA com FlashAttention, FP16 e `torch.compile`, incluindo a equivalência entre execução contínua e retomada nesse modo e a medição de cache da MLA. Nenhum treino completo foi executado pelo comando.
+
 ### Repetir as verificações
 
 O comando de avaliação continua disponível para conferir novamente os checkpoints. Cada repetição deve produzir uma pasta nova, preservando o registro aprovado.
 
-Para repetir os testes sem o corpus e os pesos oficiais:
+Para repetir os testes sem o corpus e os pesos oficiais (os testes que dependem deles são ignorados quando ausentes):
 
 ```bash
 python -m unittest discover -s tests -v

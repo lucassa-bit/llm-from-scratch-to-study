@@ -121,6 +121,31 @@ A avaliação usa o tokenizador correspondente a cada checkpoint. O teste reserv
 
 Consulte a [conferência geral](../tests/README.md) e as [evidências em JSON](../avaliacoes/val_20261215T080824_084156Z/resultados.json). Os valores das tabelas desta fase continuam sendo os resumos congelados.
 
+### Treino pelo terminal
+
+A partir da raiz do projeto, no ambiente CUDA com FlashAttention:
+
+```bash
+python train.py --experiment vanilla --dry-run                      # confere arquivos e pasta
+python train.py --experiment vanilla                                # novo treino em execucoes/vanilla/
+python train.py --experiment vanilla --output-dir execucoes/vanilla-rep2
+python train.py --experiment vanilla --max-steps-session 2000       # sessão curta
+python train.py --experiment vanilla --resume                       # retoma a mesma pasta
+```
+
+Arquivos necessários: `data/tokenizer.json`, `data/train.txt` e `data/val.txt`. O cache `data/tokens_cache_fase1.pt` é reutilizado quando compatível. Se não for, é recriado a partir dos textos.
+
+O comando segue as células de treino desta fase:
+
+- semente 42, lote 8, contexto 256 e uma época planejada de 13.424 passos;
+- janelas sem sobreposição, em ordem sorteada com a semente;
+- AdamW com weight decay somente em matrizes, warmup de 10% e cosseno;
+- validação inicial e a cada 10%, com checkpoint a cada 500 passos.
+
+Ao concluir, grava as gerações, `resumo.json` e os hashes. O benchmark e a sondagem de operadores pelo profiler não são executados.
+
+A pasta oficial `resultados_fase1_wsl_flash/` nunca recebe um novo treino; `--resume` nela apenas informa que o orçamento está completo. As regras de saída, retomada, `--max-steps-session` e as limitações estão no [README geral](../README.md#treino-pelo-terminal).
+
 ### Preparar o ambiente
 
 Se necessário, instale o Ubuntu pelo PowerShell como administrador e conclua a criação do usuário Linux:
@@ -150,6 +175,8 @@ python -m pip install torch==2.14.1 --index-url https://download.pytorch.org/whl
 python -m pip install numpy matplotlib tokenizers ipykernel jupyter_client
 python -m ipykernel install --user --name llm-wsl --display-name "LLM - WSL CUDA"
 ```
+
+As mesmas dependências, com `pyarrow` da fase 2, estão em `requirements.txt` na raiz: `python -m pip install -r requirements.txt`.
 
 No VS Code do Windows, instale a extensão WSL da Microsoft. Use **WSL: Connect to WSL using Distro...**, selecione `Ubuntu-24.04` e abra a pasta do projeto (por exemplo, `/mnt/d/llm-from-scratch`). Instale as extensões Python e Jupyter na janela WSL e selecione o kernel **LLM - WSL CUDA**, associado ao interpretador `~/ambientes/llm/bin/python` do seu usuário Linux.
 
@@ -292,7 +319,7 @@ Os resultados se restringem a uma semente, modelo pequeno, contexto 256 e corpus
 
 Esta rodada é a referência para comparar os dois MoEs da nova série. Preserve corpus, tokenizador 16k, contexto, lote, orçamento, semente e cronograma de learning rate. Os MoEs são inicializados do zero; o checkpoint vanilla serve para avaliação e comparação, não para inicializar seus especialistas. Em uma repetição independente, comece cada nova execução em uma pasta sem checkpoints de rodadas anteriores e preserve os resultados antigos separadamente.
 
-O avaliador `evaluate.py` está implementado e sua conferência em CUDA foi aprovada. O fechamento geral ainda inclui o alinhamento do artigo e da apresentação e a conferência da distribuição dos pesos; o treino continua disponível nos notebooks. O teste reservado será avaliado quando liberado, usando os checkpoints registrados, sem retreino ou seleção pelo teste.
+O avaliador `evaluate.py` está implementado e sua conferência em CUDA foi aprovada. O treino também está disponível por `train.py`, verificado em CPU com modelos pequenos; a retomada com `torch.compile`, FP16 e FlashAttention em GPU ainda não foi conferida pelo comando. O fechamento geral ainda inclui o alinhamento do artigo e da apresentação e a conferência da distribuição dos pesos. O teste reservado será avaliado quando liberado, usando os checkpoints registrados, sem retreino ou seleção pelo teste.
 
 ## Referências
 

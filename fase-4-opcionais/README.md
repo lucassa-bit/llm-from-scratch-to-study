@@ -125,6 +125,31 @@ A avaliação usa o tokenizador correspondente a cada checkpoint. O teste reserv
 
 Consulte a [conferência geral](../tests/README.md) e as [evidências em JSON](../avaliacoes/val_20261215T080824_084156Z/resultados.json). Os valores das tabelas desta fase continuam sendo os resumos congelados.
 
+### Treino pelo terminal
+
+A partir da raiz do projeto, no ambiente CUDA com FlashAttention, execute um experimento por vez:
+
+```bash
+python train.py --experiment mla
+python train.py --experiment mtp
+python train.py --experiment vocab-8k
+python train.py --experiment vocab-32k
+python train.py --experiment vocab-32k --dry-run
+python train.py --experiment mtp --output-dir execucoes/mtp-rep2
+python train.py --experiment mla --max-steps-session 1000      # equivale a PASSOS_NESTA_SESSAO
+python train.py --experiment mla --resume
+```
+
+Além dos dados da fase 1, são necessários `resumo.json`, `gpt_corpus.pt` e `gpt_corpus_melhor.pt` de `fase-1/resultados_fase1_wsl_flash/`. MLA e MTP usam o tokenizador 16k e a mesma ordem de janelas do vanilla.
+
+Os vocabulários usam `fase-4-opcionais/dados_preparados/vocab_{8k,32k}/`. O tokenizador é reutilizado se `tokenizer_meta.json` conferir; se não existir, é treinado somente em `train.txt`. As janelas são sorteadas com a semente da referência, e a repetição necessária para completar o orçamento fica registrada em `especificacao.exposicao`, com `ADMITIR_REPETICAO_VOCAB=True`, como nos notebooks.
+
+O comando executa a preparação, `criar_execucao_opcional`, `treinar_opcional` e `finalizar_opcional`. Depois grava os gráficos, a medição de cache da MLA, as gerações com os três prompts fixos e a comparação com o vanilla. Os testes de componentes e de pipeline GPU (`verificacao_pipeline.json`) não são executados. Seus passos não entravam no orçamento e usavam `fork_rng`.
+
+A especificação v2 já registrava `assinatura_codigo`. Pelo terminal, ela é a assinatura dos módulos do `train.py`; por isso, um checkpoint incompleto de notebook não é retomado pelo comando. Em checkout Windows com `core.autocrlf=true`, os `tokenizer.json` preparados ficam com CRLF e deixam de conferir com os metadados. O `--dry-run` indica a restauração. Demais regras no [README geral](../README.md#treino-pelo-terminal).
+
+### Notebooks
+
 Coloque os quatro notebooks na pasta `fase-4-opcionais/` e preserve os nomes da tabela de organização. A inicialização localiza o arquivo, os dados e a referência vanilla; `PASTA_VANILLA_MANUAL` permite apontar diretamente para o baseline quando necessário.
 
 ### Consultar a rodada concluída
@@ -163,7 +188,7 @@ PASSOS_NESTA_SESSAO = None
 
 O checkpoint guarda modelo, otimizador, scheduler, GradScaler, RNGs, ordem das janelas, contadores e históricos. A especificação confere experimento, configuração, dados, tokenizador, exposição, assinatura de código e referência vanilla. Um orçamento já completo não recebe novos passos.
 
-Uma alteração de funções assinadas pode tornar o checkpoint incompatível. Para novos experimentos, use outra saída ou cópia isolada, sem remover as verificações. A avaliação por comando está disponível em `evaluate.py`, na raiz, e sua conferência em CUDA foi aprovada. Treino e retomada continuam nos notebooks.
+Uma alteração de funções assinadas pode tornar o checkpoint incompatível. Para novos experimentos, use outra saída ou cópia isolada, sem remover as verificações. A avaliação por comando está disponível em `evaluate.py`, na raiz, e sua conferência em CUDA foi aprovada. Treino e retomada estão disponíveis nos notebooks e em `train.py` (seção anterior).
 
 ## Resultados de qualidade
 

@@ -130,6 +130,32 @@ A avaliação usa o tokenizador correspondente a cada checkpoint. O teste reserv
 
 Consulte a [conferência geral](../tests/README.md) e as [evidências em JSON](../avaliacoes/val_20261215T080824_084156Z/resultados.json). Os valores das tabelas desta fase continuam sendo os resumos congelados.
 
+### Treino pelo terminal
+
+A partir da raiz do projeto, no ambiente CUDA com FlashAttention:
+
+```bash
+python train.py --experiment moe-ativos --dry-run
+python train.py --experiment moe-ativos                       # novo treino em execucoes/moe-ativos/
+python train.py --experiment moe-totais --output-dir execucoes/moe-t-rep2
+python train.py --experiment moe-ativos --max-steps-session 20
+python train.py --experiment moe-ativos --resume
+```
+
+São necessários os dados da fase 1 (`data/tokenizer.json`, `data/train.txt` e `data/val.txt`), além de `resumo.json` e `gpt_corpus.pt` de `fase-1/resultados_fase1_wsl_flash/`. O hash do vanilla é conferido. O plano, a ordem das janelas e o tamanho dos especialistas vêm dessa referência. O cache `data/tokens_cache_fase1.pt` é reutilizado quando compatível. Os Parquets não são necessários, pois servem apenas às análises de roteamento.
+
+O comando reproduz as etapas de treino desta fase:
+
+- `criar_execucao_moe`, `treinar_moe` e `finalizar_moe`;
+- o gráfico de utilização dos especialistas;
+- as gerações com os três prompts fixos para o modelo treinado, em `amostras_oficiais.json`.
+
+As verificações artificiais e as análises entre modelos (curvas comparativas, roteamento por categorias, centros e áreas) continuam no notebook.
+
+O checkpoint gerado pelo comando registra também `assinatura_codigo`, que o notebook não gravava. Com isso, a retomada pelo terminal recusa código diferente. Pelo mesmo motivo, um checkpoint incompleto do notebook não é retomado pelo `train.py`. As pastas oficiais estão completas e `--resume` nelas apenas informa isso. Demais regras no [README geral](../README.md#treino-pelo-terminal).
+
+### Consultar a entrega pelo notebook
+
 Para consultar uma entrega concluída, mantenha os checkpoints em suas pastas e execute as células necessárias. `criar_execucao_moe` retoma o estado compatível existente. Se o orçamento já estiver completo, `treinar_moe` informa a conclusão e não acrescenta passos. Reexecutar análises e gerações pode substituir seus arquivos de saída; preserve o pacote congelado como registro da rodada.
 
 ### Sessão curta e retomada
@@ -157,7 +183,7 @@ treinar_moe(execucao_moe)
 resumo_treino_3 = finalizar_moe(execucao_moe)
 ```
 
-O checkpoint preserva modelo, otimizador, scheduler, scaler, RNGs, ordem dos dados, contadores e históricos. Configuração, dados e referência vanilla precisam ser compatíveis. Não existe proteção de retomada por assinatura do código MoE nesta versão; preserve o notebook correspondente à execução e não altere sua lógica durante uma retomada.
+O checkpoint preserva modelo, otimizador, scheduler, scaler, RNGs, ordem dos dados, contadores e históricos. Configuração, dados e referência vanilla precisam ser compatíveis. No notebook, não existe proteção de retomada por assinatura do código MoE; preserve o notebook correspondente à execução e não altere sua lógica durante uma retomada. Pelo terminal, essa assinatura é registrada e conferida.
 
 Para uma repetição independente do zero, preserve os resultados congelados e use uma saída sem checkpoints anteriores, mantendo o protocolo. Execute um modelo por vez e libere a instância anterior antes de carregar o próximo.
 

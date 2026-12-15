@@ -14,6 +14,7 @@ O projeto compara um modelo vanilla, duas configurações Mixture of Experts (Mo
 - [Resultados de qualidade](#resultados-de-qualidade)
 - [Resultados de eficiência](#resultados-de-eficiência)
 - [Avaliação pelo terminal](#avaliação-pelo-terminal)
+- [Treino pelo terminal](#treino-pelo-terminal)
 - [Como consultar os notebooks e retomar](#como-consultar-executar-e-retomar)
 - [Situação da entrega](#limitações-e-situação-da-entrega)
 
@@ -41,8 +42,11 @@ Esses achados descrevem uma semente, um corpus e uma configuração pequena. Nã
 | `data/`                                                                                             | Tokenizador de referência, textos, Parquets e caches usados pelos notebooks |
 | [`evaluate.py`](evaluate.py)                                                                        | Entrada de avaliação por comando para os oito modelos                       |
 | [`llm_eval/`](llm_eval/)                                                                            | Arquiteturas e implementação do avaliador, sem executar notebooks           |
-| [`requirements-evaluate.txt`](requirements-evaluate.txt)                                            | Dependência auxiliar do avaliador; PyTorch instalado separadamente          |
-| [`tests/test_evaluate.py`](tests/test_evaluate.py)                                                  | Testes com modelos pequenos e dados temporários                             |
+| [`train.py`](train.py)                                                                              | Entrada de treino por comando, um experimento por execução                  |
+| [`llm_train/`](llm_train/)                                                                          | Funções de treino extraídas dos notebooks e regras de saída/retomada        |
+| [`requirements.txt`](requirements.txt)                                                              | Dependências da série, com PyTorch 2.14.1 do índice CUDA 13.0               |
+| [`tests/test_evaluate.py`](tests/test_evaluate.py)                                                  | Testes do avaliador com modelos pequenos e dados temporários                |
+| [`tests/test_train.py`](tests/test_train.py)                                                        | Fidelidade aos notebooks e treinos em miniatura do `train.py`               |
 | [`tests/README.md`](tests/README.md)                                                  | Verificações realizadas e limites da validação local                        |
 | [`avaliacoes/val_20261215T080824_084156Z/`](avaliacoes/val_20261215T080824_084156Z/resultados.json) | Conferência completa dos oito modelos em CUDA, com JSON e CSV versionáveis  |
 
@@ -250,14 +254,14 @@ O avaliador carrega os pesos existentes, reconstrói a arquitetura e calcula **l
 
 ### Preparação
 
-Use o ambiente PyTorch/CUDA da fase 1 e instale a dependência auxiliar:
+Use o ambiente PyTorch/CUDA da fase 1. Em um ambiente novo, as dependências da série estão em `requirements.txt`:
 
 ```bash
-python -m pip install -r requirements-evaluate.txt
+python -m pip install -r requirements.txt
 python evaluate.py --help
 ```
 
-O PyTorch é instalado separadamente para preservar a compilação CUDA adequada ao ambiente. O avaliador também funciona em CPU com FP32, com possível diferença numérica em relação à referência CUDA/FP16. Ele não utiliza `torch.compile` nem depende de AdamW para avaliar.
+`requirements.txt` fixa `torch==2.14.1` do índice CUDA 13.0, como no ambiente registrado. Para outra versão de CUDA, instale antes o PyTorch adequado e depois as demais dependências. O avaliador também funciona em CPU com FP32, com possível diferença numérica em relação à referência CUDA/FP16. Ele não utiliza `torch.compile` nem depende de AdamW para avaliar.
 
 Restaure os checkpoints, seus `resumo.json`, `data/val.txt` e os tokenizadores. Não é necessário carregar `train.txt`, Parquets ou caches de treino para calcular as métricas. Nos opcionais, o tokenizador embutido no checkpoint é utilizado se o arquivo externo não existir; sua assinatura também é conferida.
 
@@ -362,13 +366,106 @@ python evaluate.py --all --split test --device cuda
 
 Também é possível apontar o arquivo liberado com `--data /caminho/test.txt`. O script registra seu hash e usa os checkpoints congelados. Não verifica esse texto contra o hash de validação e não utiliza o teste para selecionar ou treinar modelos. `--check-reference` é exclusivo da validação.
 
-### Testes do avaliador
+### Testes do avaliador e do treino
 
 ```bash
 python -m unittest discover -s tests -v
 ```
 
-Os testes utilizam modelos pequenos e dados temporários; não requerem pesos oficiais nem GPU. A avaliação completa dos checkpoints congelados é uma verificação separada, feita pelo comando de conferência da validação.
+Os testes utilizam modelos pequenos e dados temporários; não requerem pesos oficiais nem GPU. Quando os checkpoints oficiais e o corpus estão presentes, alguns testes também os leem, sem alterá-los. A avaliação completa dos checkpoints congelados é uma verificação separada, feita pelo comando de conferência da validação.
+
+## Treino pelo terminal
+
+`train.py` reproduz **um experimento por comando**, seguindo o fluxo do notebook correspondente. Não executa os notebooks: as funções de treino foram extraídas para `llm_train/`, e as arquiteturas vêm de `llm_eval/models.py`. [`tests/test_train.py`](tests/test_train.py) compara essas definições, por AST, com as dos notebooks congelados. As únicas diferenças aceitas estão listadas no teste: variáveis globais das células recebidas por parâmetro, pastas de saída configuráveis e tabelas impressas em vez de `display`.
+
+```bash
+python train.py --experiment vanilla
+python train.py --experiment moe-ativos
+python train.py --experiment moe-totais
+python train.py --experiment rmsnorm-swiglu
+python train.py --experiment mla
+python train.py --experiment mtp
+python train.py --experiment vocab-8k
+python train.py --experiment vocab-32k
+```
+
+O treino exige **CUDA com FlashAttention**, como na série (Ubuntu/WSL2, PyTorch `2.14.1+cu130`, FP16 com GradScaler, AdamW fused e `torch.compile`). Sem esses requisitos, o comando termina sem treinar. Uma execução em CPU ou com outro backend de atenção não reproduz o treino oficial.
+
+Os valores do protocolo são os dos notebooks e resumos. Cada modelo começa do zero; o vanilla de referência fornece o plano, a ordem das janelas e o scheduler das variantes, nunca os pesos. Benchmarks, verificações sintéticas e análises de roteamento não fazem parte do comando; nos notebooks, elas restauravam a aleatoriedade e não alteravam o treino.
+
+### Arquivos necessários
+
+| Experimento | Notebook de origem | Arquivos lidos, a partir da raiz |
+|---|---|---|
+| `vanilla` | `fase-1/gpt_vanilla_fase1.ipynb` | `data/tokenizer.json`, `data/train.txt`, `data/val.txt` |
+| `moe-ativos`, `moe-totais` | `fase-2/gpt_moe_fase2.ipynb` | Dados acima; `resumo.json` e `gpt_corpus.pt` de `fase-1/resultados_fase1_wsl_flash/` |
+| `rmsnorm-swiglu` | `fase-3/gpt_rmsnorm_swiglu_fase3.ipynb` | Dados acima; `resumo.json`, `gpt_corpus.pt`, `gpt_corpus_melhor.pt`, `performance.csv` e `validacao.csv` do vanilla |
+| `mla`, `mtp` | `fase-4-opcionais/gpt_{mla,mtp}_fase4.ipynb` | Dados acima; `resumo.json`, `gpt_corpus.pt` e `gpt_corpus_melhor.pt` do vanilla |
+| `vocab-8k`, `vocab-32k` | `fase-4-opcionais/gpt_vocab_{8k,32k}_fase4.ipynb` | Os mesmos de `mla`; tokenizador em `fase-4-opcionais/dados_preparados/vocab_{8k,32k}/` |
+
+Os hashes do vanilla, dos textos e do tokenizador são conferidos antes do treino. `data/tokens_cache_fase1.pt` é reutilizado quando a chave confere e, caso contrário, recriado a partir dos textos. Nos vocabulários, o tokenizador preparado é reutilizado somente se seus metadados conferirem. Se não existir, o BPE é treinado em `train.txt`. Cada checkpoint permanece associado ao seu tokenizador.
+
+### Saída, novo treino e retomada
+
+A saída padrão é `execucoes/<experimento>/`, separada das pastas oficiais. Um **novo treino** exige uma pasta inexistente ou vazia. Se a pasta já contiver resultados, o comando termina sem alterá-la e indica as duas alternativas:
+
+```bash
+python train.py --experiment mla --resume                         # continuar essa execução
+python train.py --experiment mla --output-dir execucoes/mla-rep2  # novo treino independente
+```
+
+`--output-dir` aceita caminho relativo ao diretório atual ou absoluto. As pastas oficiais nunca recebem um novo treino.
+
+Para **retomar**, use `--resume` com a mesma pasta. O comando confere a configuração, os dados, o tokenizador, a ordem das janelas e a referência vanilla. Também confere a assinatura do código de treino (`llm_train/` e `llm_eval/models.py`), a versão do PyTorch e as otimizações. Depois, restaura modelo, otimizador, scheduler, scaler, RNGs e posição. Qualquer divergência encerra o comando com a causa, sem alterar a pasta.
+
+```bash
+python train.py --experiment moe-ativos --output-dir execucoes/moe-a --max-steps-session 500
+python train.py --experiment moe-ativos --output-dir execucoes/moe-a --resume --max-steps-session 500
+python train.py --experiment moe-ativos --output-dir execucoes/moe-a --resume
+```
+
+`--max-steps-session N` limita somente os passos novos desta sessão. O plano de 13.424 passos, o scheduler e o orçamento total continuam os registrados no checkpoint. Ao fim de uma sessão parcial, o checkpoint é salvo e o comando informa como continuar. Os artefatos finais só são produzidos quando o orçamento é concluído.
+
+Com o **orçamento completo**, `--resume` informa a situação e termina sem novos passos e sem regravar arquivos, inclusive sem GPU. Isso vale quando os dados e o tokenizador atuais conferem; caso contrário, a retomada é recusada. Se o checkpoint estiver completo mas os artefatos finais faltarem, porque a sessão foi interrompida depois do último passo, `--resume` executa apenas a finalização.
+
+### Conferência sem treinar
+
+```bash
+python train.py --experiment vocab-32k --dry-run
+python train.py --experiment rmsnorm-swiglu --output-dir execucoes/rms --resume --dry-run
+```
+
+`--dry-run` não cria nem altera arquivos. Nas variantes, calcula os hashes atuais de `train.txt`, `val.txt` e `tokenizer.json` e os confere com a referência vanilla, como o treino faria. No vanilla, que define a referência, os hashes são calculados e, numa retomada, comparados com os do checkpoint. Também mostra os arquivos necessários, a configuração, o lote, a semente, o orçamento, o ambiente e a situação da pasta (novo treino, retomada possível, orçamento completo ou recusa). Retorna 0 somente se o comando poderia executar neste ambiente.
+
+### Artefatos
+
+Cada fluxo grava na pasta de saída os mesmos tipos de arquivo da pasta oficial correspondente:
+
+- checkpoint final e melhor checkpoint, selecionado pela loss de validação;
+- logs de treino e validação em `performance.csv` e `validacao.csv`;
+- gráficos, `resumo.json` com os hashes dos checkpoints e gerações com os três prompts fixos.
+
+Há também artefatos específicos de cada fase. A fase 1 grava as gerações do notebook, a fase 2 grava `roteamento.csv` e a utilização dos especialistas, a fase 3 grava as comparações com o vanilla e a fase 4 grava a comparação com o vanilla e, na MLA, as medições de cache. As gerações do MoE cobrem o modelo treinado; as comparações entre os dois MoEs e as análises de roteamento continuam no notebook da fase 2.
+
+O resumo e o checkpoint registram os tempos de treino e de parede do ciclo, como nos notebooks. A duração completa de cada comando, incluindo preparação, validações e finalização, fica separada em `sessoes_comando.csv`, uma linha por sessão. Os resultados congelados não recebem essa informação retroativamente.
+
+Os checkpoints produzidos mantêm os formatos dos notebooks: formato 4 nas fases 1/3, `especificacao` v1 no MoE e v2 na fase 4. Portanto, podem ser avaliados por `evaluate.py`:
+
+```bash
+python evaluate.py --checkpoint execucoes/mla/modelo_melhor.pt --split val --check-reference
+```
+
+### Checkpoints dos notebooks
+
+Os checkpoints oficiais foram produzidos pelos notebooks e registram a assinatura das células do notebook, ou nenhuma assinatura, no caso do MoE. O `train.py` executa o mesmo código extraído para módulos, portanto com outra assinatura. Como não há evidência de continuação bit a bit entre os dois, a retomada de um checkpoint de notebook incompleto é recusada com uma mensagem específica, e o caminho indicado é um novo treino em pasta independente.
+
+Os oito treinos oficiais estão completos. Por isso, `--resume` nas pastas oficiais apenas informa que o orçamento está completo, sem gravar. Checkpoints criados pelo próprio `train.py` são retomados normalmente, desde que código e ambiente sejam os mesmos.
+
+### Limitações da interface de treino
+
+- Execução contínua e execução interrompida/retomada produziram estados idênticos nos oito fluxos, mas apenas em CPU, com modelos pequenos e sem `torch.compile`, FP16 ou FlashAttention. A mesma equivalência em CUDA com compilação não foi verificada, e o treino oficial completo não foi repetido pelo comando.
+- O comando exige FlashAttention compilado, mas não repete a sondagem de operadores pelo profiler feita na fase 1. As medições de cache e decode da MLA e o pico de memória CUDA só são exercitados em GPU.
+- Em um checkout Windows com `core.autocrlf=true`, o git converte `fase-4-opcionais/dados_preparados/vocab_*/tokenizer.json` para CRLF. Os bytes deixam de conferir com `tokenizer_meta.json`, e o fluxo da fase 4 recusa o arquivo, como o notebook faria. O avaliador não é afetado. O `--dry-run` indica a restauração: `git -c core.autocrlf=false checkout -- <arquivo>`.
 
 ## Como consultar, executar e retomar
 
@@ -385,7 +482,7 @@ As interfaces dos notebooks diferem: não há um único conjunto de flags válid
 
 Prepare a fase 1 primeiro, pois ela estabelece a referência. Depois, as variantes são comparadas ao mesmo vanilla. As fases 2, 3 e os quatro opcionais não devem ser encadeados como fine-tuning dos modelos anteriores.
 
-Use outra pasta de saída ou uma cópia isolada para uma repetição independente. Preserve dados, tokenizador e orçamento, execute as verificações e rode as células em ordem. Nos quatro opcionais, use kernel próprio e execute um notebook por vez na GPU. Os arquivos separados não iniciam automaticamente uma fila.
+Pelo terminal, use `train.py` com uma pasta de saída nova (veja [Treino pelo terminal](#treino-pelo-terminal)). Nos notebooks, use outra pasta de saída ou uma cópia isolada para uma repetição independente. Preserve dados, tokenizador e orçamento, execute as verificações e rode as células em ordem. Nos quatro opcionais, use kernel próprio e execute um notebook por vez na GPU. Os arquivos separados não iniciam automaticamente uma fila.
 
 Os resultados desta série já estão completos e não exigem novo treino. Não acrescente épocas para compensar resultados.
 
@@ -395,7 +492,7 @@ Mantenha o mesmo código, dados, configuração e saída de uma execução inter
 
 As verificações de compatibilidade e assinatura variam entre fases. A fase 2 não possui proteção por assinatura do código MoE nesta versão; preserve o notebook correspondente à rodada. Nas demais fases, consulte o escopo das assinaturas documentadas antes de alterar funções ou classes.
 
-A avaliação dos checkpoints já possui interface por comando em `evaluate.py`. O treinamento e a retomada continuam nos notebooks; uma interface geral de treino por comando, caso exigida pela entrega, permanece separada dessa avaliação.
+A avaliação tem interface por comando em `evaluate.py`; o treino e a retomada, em `train.py`. O `train.py` não retoma checkpoints incompletos criados pelos notebooks: conclua-os no notebook de origem ou inicie um novo treino em pasta independente.
 
 ## Integridade da referência
 
@@ -441,8 +538,9 @@ Compare os 64 caracteres com o valor esperado, desconsiderando maiúsculas/minú
 | Artigo e apresentação | Alinhar aos resultados finais desta série |
 | Distribuição no GitHub e Drive | Conferir publicação dos arquivos e pesos atualizados |
 | `evaluate.py` e avaliação por comando | Implementados; 14 testes CPU e conferência dos oito checkpoints em CUDA concluídos |
+| Verificações CUDA do `train.py` | Pendentes: retomada com `torch.compile`/FP16/FlashAttention e sessão curta em GPU |
 | Conferência completa do avaliador com validação oficial em CUDA | Concluída: oito referências aprovadas; nenhum erro |
-| Treino por comando | Treinos disponíveis nos notebooks; CLI de treino ainda não implementada |
+| Treino por comando | `train.py` implementado para os oito experimentos; testes de lógica em CPU concluídos; nenhum treino completo executado pelo comando |
 | Teste reservado | Aguardar liberação e avaliar checkpoints registrados |
 
 Quando o teste for liberado, os checkpoints previamente registrados devem ser avaliados sem retreino ou seleção pelo teste. O BPB deverá ser acrescentado aos resultados no prazo da atividade.

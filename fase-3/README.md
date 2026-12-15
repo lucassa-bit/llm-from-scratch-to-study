@@ -134,6 +134,31 @@ A avaliação usa o tokenizador correspondente a cada checkpoint. O teste reserv
 
 Consulte a [conferência geral](../tests/README.md) e as [evidências em JSON](../avaliacoes/val_20261215T080824_084156Z/resultados.json). Os valores das tabelas desta fase continuam sendo os resumos congelados.
 
+### Treino pelo terminal
+
+A partir da raiz do projeto, no ambiente CUDA com FlashAttention:
+
+```bash
+python train.py --experiment rmsnorm-swiglu --dry-run
+python train.py --experiment rmsnorm-swiglu                    # novo treino em execucoes/rmsnorm-swiglu/
+python train.py --experiment rmsnorm-swiglu --output-dir execucoes/rms-rep2
+python train.py --experiment rmsnorm-swiglu --max-steps-session 1000
+python train.py --experiment rmsnorm-swiglu --resume
+```
+
+Além dos dados da fase 1, são necessários os seguintes arquivos de `fase-1/resultados_fase1_wsl_flash/`: `resumo.json`, `gpt_corpus.pt`, `gpt_corpus_melhor.pt`, `performance.csv` e `validacao.csv`.
+
+O comando segue as células de treino desta fase:
+
+- herda do vanilla a semente, o lote, o plano, a ordem das janelas e o scheduler, mas não os pesos;
+- calcula a dimensão interna que aproxima os parâmetros;
+- treina com FlashAttention obrigatório e `torch.compile(fullgraph=True)`;
+- ao concluir, grava `resumo.json`, a comparação com o vanilla e as gerações comparativas com os três prompts fixos.
+
+As verificações sintéticas de GPU e o benchmark opcional não são executados. A retomada pelo terminal confere a assinatura do código do `train.py`; um checkpoint incompleto do notebook não é retomado por ele. Demais regras no [README geral](../README.md#treino-pelo-terminal).
+
+### Notebook
+
 Salve o notebook com o nome exato `gpt_rmsnorm_swiglu_fase3.ipynb`, pois o código utiliza esse caminho na assinatura. Confira a localização da fase, dos dados e da pasta vanilla na inicialização. `PASTA_VANILLA_MANUAL` permite apontar para a referência quando ela não for encontrada automaticamente.
 
 ### Consultar os resultados concluídos
